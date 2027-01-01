@@ -1,0 +1,40 @@
+<ContentDialog
+    x:Class="TripBook.Pages.EntryDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="条目">
+    <StackPanel MinWidth="380" Spacing="8">
+        <TextBox x:Name="TbDate" Header="日期（yyyy-MM-dd）" />
+        <Grid ColumnDefinitions="*,8,*">
+            <TextBox x:Name="TbStart" Header="开始时间（HH:mm）" PlaceholderText="09:00" />
+            <TextBox x:Name="TbEnd" Grid.Column="2" Header="结束时间（可选）" PlaceholderText="11:30" />
+        </Grid>
+        <TextBox x:Name="TbPlace" Header="地点 / 做什么" PlaceholderText="打车去白沙古镇 / 冰川公园大索道" />
+        <ComboBox x:Name="CbKind" Header="类型" SelectedIndex="0" SelectionChanged="OnKindChanged" HorizontalAlignment="Stretch">
+            <ComboBoxItem Tag="activity" IsSelected="True">游玩</ComboBoxItem>
+            <ComboBoxItem Tag="transport">交通</ComboBoxItem>
+            <ComboBoxItem Tag="meal">吃喝</ComboBoxItem>
+            <ComboBoxItem Tag="other">其他</ComboBoxItem>
+        </ComboBox>
+        <ComboBox x:Name="CbMode" Header="交通方式" SelectedIndex="0" Visibility="Collapsed" HorizontalAlignment="Stretch">
+            <ComboBoxItem Tag="bus">公交 / 班车</ComboBoxItem>
+            <ComboBoxItem Tag="taxi">打车</ComboBoxItem>
+            <ComboBoxItem Tag="train">火车</ComboBoxItem>
+            <ComboBoxItem Tag="flight">飞机</ComboBoxItem>
+            <ComboBoxItem Tag="walk">步行</ComboBoxItem>
+            <ComboBoxItem Tag="other">其他</ComboBoxItem>
+        </ComboBox>
+        <TextBox x:Name="TbCost" Header="金额（元，可 0）" />
+        <TextBox x:Name="TbCoord" Header="导航坐标（纬度,经度，可选——可从其他 App 分享后粘贴）" PlaceholderText="27.1191,100.1701" />
+        <TextBox x:Name="TbNote" Header="备注（文字块）" AcceptsReturn="True" Height="72" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button x:Name="BtnPhoto" Click="OnAddPhoto">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE8B9;" FontSize="13" />
+                    <TextBlock x:Name="TxPhoto" Text="添加图片…" />
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="TxPhotoCount" VerticalAlignment="Center" Opacity="0.7" FontSize="11.5" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

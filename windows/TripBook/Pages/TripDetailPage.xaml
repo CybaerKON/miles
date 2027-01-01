@@ -1,0 +1,32 @@
+<Page
+    x:Class="TripBook.Pages.TripDetailPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid RowDefinitions="Auto,*">
+        <Grid Height="48" Padding="12,0" ColumnDefinitions="Auto,*,Auto" Background="#FAFAF8">
+            <Button x:Name="BackBtn" Click="OnBack" Width="36" Height="32"
+                    Background="Transparent" BorderThickness="0">
+                <FontIcon Glyph="&#xE72B;" FontSize="14" />
+            </Button>
+            <TextBlock x:Name="TxTitle" Grid.Column="1" FontSize="16" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Grid.Column="2" Spacing="6">
+                <Button x:Name="ExportBtn" Click="OnExport">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE898;" FontSize="14" />
+                        <TextBlock x:Name="TxExport" />
+                    </StackPanel>
+                </Button>
+                <Button Click="OnAddEntry" Style="{ThemeResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Name="TxAdd" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1" Padding="16">
+            <StackPanel x:Name="RootPanel" Spacing="10" MaxWidth="980" HorizontalAlignment="Stretch" />
+        </ScrollViewer>
+    </Grid>
+</Page>

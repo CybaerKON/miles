@@ -4,20 +4,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Padding="24" RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="*,Auto" Grid.Row="0">
-            <TextBlock Text="旅行计划" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock x:Name="TxTitle" FontSize="24" FontWeight="SemiBold" />
             <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="8">
-                <Button Content="删除选中" x:Name="DeleteBtn" Click="OnDelete" Visibility="Collapsed" />
-                <Button Content="＋ 新增" Click="OnAdd" />
+                <Button x:Name="DeleteBtn" Click="OnDelete" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                        <TextBlock x:Name="TxDelete" />
+                    </StackPanel>
+                </Button>
+                <Button Click="OnAdd" Style="{ThemeResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock x:Name="TxNew" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
-        <ListView x:Name="TripList" Grid.Row="1" Margin="0,12,0,0"
+        <ListView x:Name="TripList" Grid.Row="1" Margin="0,14,0,0"
                   SelectionMode="Extended" DoubleTapped="OnOpen">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="12" Padding="4">
-                        <TextBlock Text="{Binding Title}" FontSize="16" Width="220" />
-                        <TextBlock Text="{Binding Range}" Opacity="0.7" Width="200" />
-                        <TextBlock Text="{Binding CostText}" Foreground="#B0452E" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="14" Padding="6">
+                        <FontIcon Glyph="&#xE839;" FontSize="16" />
+                        <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Width="230" />
+                        <TextBlock Text="{Binding Range}" Opacity="0.65" Width="190" FontSize="12.5" />
+                        <TextBlock Text="{Binding Info}" Opacity="0.65" Width="170" FontSize="12.5" />
+                        <TextBlock Text="{Binding Cost}" Foreground="#A63D2A" FontWeight="SemiBold" FontSize="13" />
                     </StackPanel>
                 </DataTemplate>
             </ListView.ItemTemplate>

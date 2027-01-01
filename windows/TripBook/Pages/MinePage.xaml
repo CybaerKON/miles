@@ -2,25 +2,49 @@
     x:Class="TripBook.Pages.MinePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel Padding="24" Spacing="12">
-        <TextBlock Text="我的" FontSize="28" FontWeight="SemiBold" />
-        <Expander Header="账号" IsExpanded="True">
-            <StackPanel Spacing="6">
-                <TextBlock Text="登录 / 本地账号（多端填同一 ID 配对）" />
-                <TextBlock Text="同步：WebDAV · S3 · 夸克 · 局域网" />
-            </StackPanel>
-        </Expander>
-        <Expander Header="数据">
-            <StackPanel Spacing="6">
-                <Button Content="导入旅行计划（.tripbook）" />
-                <Button Content="导出旅行计划（整本 / 单个日程）" />
-            </StackPanel>
-        </Expander>
-        <Expander Header="个人资料">
-            <TextBlock Text="姓名 · 年龄 · 身高 · 体重 · 过敏史 · 电话 · 常驻锁屏紧急信息" Opacity="0.7" />
-        </Expander>
-        <Expander Header="设置">
-            <TextBlock Text="通知总开关 · 灵动岛/实况窗推送 · 关于（作者 · GitHub）" Opacity="0.7" />
-        </Expander>
-    </StackPanel>
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="10" MaxWidth="860" HorizontalAlignment="Stretch">
+            <TextBlock x:Name="TxTitle" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,4" />
+
+            <TextBlock x:Name="GrpAccount" FontSize="12" Foreground="#8A867C" Margin="2,2,0,4" />
+            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="14">
+                <StackPanel Spacing="8">
+                    <TextBlock x:Name="TxAccount" FontSize="12.5" />
+                    <TextBlock x:Name="TxSync" FontSize="12" Foreground="#8A867C" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="GrpData" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
+            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="6,4">
+                <StackPanel>
+                    <Button x:Name="BtnImport" Click="OnImport" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
+                    <Button x:Name="BtnExportAll" Click="OnExportAll" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
+                    <Button x:Name="BtnBackends" Click="OnBackends" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="GrpProfile" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
+            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="14">
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="TxBasic" FontSize="12.5" />
+                    <TextBlock x:Name="TxHealth" FontSize="12.5" />
+                    <TextBlock x:Name="TxEmergency" FontSize="12.5" />
+                    <TextBlock x:Name="TxLockInfo" FontSize="11" Foreground="#8A867C" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="GrpOther" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
+            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="6,4">
+                <Button x:Name="BtnSettings" Click="OnSettings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <FontIcon Glyph="&#xE713;" FontSize="15" />
+                        <StackPanel>
+                            <TextBlock x:Name="TxSettings" FontSize="13.5" />
+                            <TextBlock x:Name="TxSettingsSub" FontSize="11" Foreground="#8A867C" />
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

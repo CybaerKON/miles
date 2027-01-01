@@ -58,6 +58,7 @@
   .ph svg{width:100%;height:100%;display:block}
   .coord{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:5px 10px;border-radius:9px;
     background:var(--pri-t);color:var(--pri);font-size:11px;font-weight:500}
+  .kebab{color:var(--mut);font-size:15px;letter-spacing:1px;padding:0 4px;cursor:pointer;user-select:none}
   .ghost{border:1.4px dashed #C9C5BA;border-radius:12px;padding:10px;text-align:center;color:var(--mut);font-size:12px}
   .divider{height:1px;background:var(--line);margin:8px 0}
   .ovrow{display:flex;align-items:center;gap:9px;font-size:12.3px;padding:4.5px 0}
@@ -318,9 +319,7 @@
       <div class="sect">其他</div>
       <div class="card" style="padding:2px 14px">
         <div class="rowline" id="goSettings" style="cursor:pointer"><svg class="ic"><use href="#i-gear"/></svg>
-          <div class="tx"><b>设置</b><span>通知 · 实时活动 · 通用 · 存储</span></div>
-          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
-        <div class="rowline"><svg class="ic"><use href="#i-globe"/></svg><div class="tx"><b>关于 Miles</b><span>v0.1.0 · GitHub</span></div>
+          <div class="tx"><b>设置</b><span>通知 · 实时活动 · 通用 · 语言 · 存储 · 关于</span></div>
           <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
       </div>
     </div>
@@ -350,6 +349,8 @@
       </div>
       <div class="grp">通用</div>
       <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>语言</b><span>默认简体中文 · 支持导入语言包（.json）</span></div>
+          <span class="r">简体中文 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
         <div class="rowline"><div class="tx"><b>主题</b></div><span class="r">跟随系统 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
         <div class="rowline"><div class="tx"><b>默认地图</b></div><span class="r">高德 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
         <div class="rowline"><div class="tx"><b>计步与距离统计</b><span>仅移动端 · 默认关闭</span></div><span class="sw"></span></div>
@@ -469,8 +470,7 @@ function renderDay(k){
       <span class="ic2"><svg class="ic s"><use href="#${ic}"/></svg></span>
       <span class="w">${w}</span>
       ${+c>0?`<span class="c cost">¥${c}</span>`:''}
-      <span style="color:var(--mut)"><svg class="ic s"><use href="#i-pencil"/></svg>
-        <svg class="ic s" style="margin-left:4px"><use href="#i-trash"/></svg></span></div>${body}</div>`;
+      <span class="kebab" title="编辑 / 删除">⋮</span></div>${body}</div>`;
   }).join('');
 }
 renderDay('D2 12/16');

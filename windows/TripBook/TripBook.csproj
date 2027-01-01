@@ -16,4 +16,8 @@
     <!-- Microsoft.WindowsSDK.BuildTools 由 WindowsAppSDK 传递引用，无需显式声明 -->
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="langs\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

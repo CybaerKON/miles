@@ -6,7 +6,7 @@ namespace TripBook.Pages;
 
 public sealed partial class PlansPage : Page
 {
-    private record Row(string Id, string Title, string Range, string CostText);
+    public record RowVM(string Id, string Title, string Range, string Info, string Cost);
 
     public PlansPage()
     {
@@ -14,23 +14,42 @@ public sealed partial class PlansPage : Page
         Reload();
     }
 
-    private void Reload()
+    void Reload()
     {
-        TripList.ItemsSource = TripStore.LoadAll().Select(t => new Row(
-            t.Id, t.Title, $"{t.DateStart} – {t.DateEnd}", $"¥{t.TotalCost}")).ToList();
-        DeleteBtn.Visibility = TripList.SelectedItems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TxTitle.Text = Localization.L.T("tab.plans");
+        TxNew.Text = Localization.L.T("plan.new");
+        var n = TripList.SelectedItems.Count;
+        TxDelete.Text = Localization.L.T("plan.batchDelete") + (n > 0 ? $" ({n})" : "");
+        DeleteBtn.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        TripList.ItemsSource = TripStore.LoadAll().Select(t => new RowVM(
+            t.Id, t.Title,
+            $"{t.DateStart} – {t.DateEnd}",
+            $"{t.Days.Count} 天 · {t.ItemCount} 条目 · 照片 {t.PhotoCount}",
+            $"¥{t.TotalCost}")).ToList();
     }
 
-    private void OnAdd(object sender, RoutedEventArgs e)
+    void OnAdd(object sender, RoutedEventArgs e)
     {
-        // M1：新建计划对话框（标题 + 起止日期）
+        var dlg = new NewTripDialog { XamlRoot = App.MWindow!.Content.XamlRoot! };
+        _ = dlg.ShowAsync();
+        dlg.Closed += (_, _) =>
+        {
+            if (dlg.Result == null) return;
+            TripStore.Save(dlg.Result);
+            Reload();
+        };
     }
 
-    private void OnDelete(object sender, RoutedEventArgs e)
+    void OnDelete(object sender, RoutedEventArgs e)
     {
-        foreach (Row r in TripList.SelectedItems.Cast<Row>().ToList()) TripStore.Delete(r.Id);
+        foreach (RowVM r in TripList.SelectedItems.Cast<RowVM>().ToList()) TripStore.Delete(r.Id);
         Reload();
     }
 
-    private void OnOpen(object sender, RoutedEventArgs e) { /* M1：进入详情页 */ }
+    void OnOpen(object sender, RoutedEventArgs e)
+    {
+        if (TripList.SelectedItem is not RowVM vm) return;
+        Frame.Navigate(typeof(TripDetailPage), vm.Id);
+    }
 }
