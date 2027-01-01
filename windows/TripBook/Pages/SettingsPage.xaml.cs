@@ -7,18 +7,21 @@ namespace TripBook.Pages;
 
 public sealed partial class SettingsPage : Page
 {
+    bool _loading;
+
     public SettingsPage()
     {
         InitializeComponent();
         var L = Localization.L.T;
+        _loading = true;
         TxTitle.Text = L("settings.title");
-        GrpNotif.Text = L("settings.notifications");
-        TxAllowNotif.Text = L("settings.allowNotifications");
-        GrpLive.Text = L("settings.liveActivities");
+        GrpNotif.Text = L("settings.notify");
+        TxAllowNotif.Text = L("settings.allowNotify");
+        GrpLive.Text = L("settings.live");
         TxLivePush.Text = L("settings.livePush");
-        TxLiveSub.Text = "Android：Live Updates（16+）+ 厂商通道分期；iOS：ActivityKit 灵动岛；鸿蒙：实况窗；桌面端无此能力（自动隐藏）";
-        TxLock.Text = "锁屏常驻紧急信息";
-        TxLockSub.Text = "过敏史 · 紧急联系人 · 照片";
+        TxLiveSub.Text = L("settings.livePushSub");
+        TxLock.Text = L("settings.lockInfo");
+        TxLockSub.Text = L("settings.lockInfoSub");
         GrpGeneral.Text = L("settings.general");
         TxLang.Text = L("settings.language");
         TxImportLang.Text = L("settings.importLang");
@@ -26,16 +29,53 @@ public sealed partial class SettingsPage : Page
         GrpAbout.Text = L("settings.about");
         TxAbout.Text = L("settings.about.body");
 
+        var s = TripStore.LoadSettings();
+        SwNotif.IsOn = !s.TryGetValue("notify", out var vn) || vn != "0";
+        SwLive.IsOn = !s.TryGetValue("live", out var vl) || vl != "0";
+        SwLock.IsOn = !s.TryGetValue("lock", out var vk) || vk != "0";
+        SwNotif.Toggled += OnSwitch;
+        SwLive.Toggled += OnSwitch;
+        SwLock.Toggled += OnSwitch;
+
+        for (var i = 0; i < CbTheme.Items.Count; i++)
+            if (CbTheme.Items[i] is ComboBoxItem it)
+                it.Content = i switch { 0 => L("settings.theme.system"), 1 => L("settings.theme.light"), _ => L("settings.theme.dark") };
+        CbTheme.SelectedIndex = s.TryGetValue("theme", out var th) ? th switch { "light" => 1, "dark" => 2, _ => 0 } : 0;
+
+        CbLang.Items.Clear();
         foreach (var a in Localization.L.Available)
             CbLang.Items.Add(new ComboBoxItem { Content = a.Name + (a.BuiltIn ? "" : "（导入）"), Tag = a.Code });
         var cur = CbLang.Items.OfType<ComboBoxItem>().FirstOrDefault(x => (string)x.Tag == Localization.L.Code);
         if (cur != null) CbLang.SelectedItem = cur;
+        _loading = false;
+    }
+
+    void OnSwitch(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        var s = TripStore.LoadSettings();
+        if (ReferenceEquals(sender, SwNotif)) s["notify"] = SwNotif.IsOn ? "1" : "0";
+        else if (ReferenceEquals(sender, SwLive)) s["live"] = SwLive.IsOn ? "1" : "0";
+        else if (ReferenceEquals(sender, SwLock)) s["lock"] = SwLock.IsOn ? "1" : "0";
+        TripStore.SaveSettings(s);
+    }
+
+    void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        var mode = CbTheme.SelectedIndex switch { 1 => "light", 2 => "dark", _ => "system" };
+        var s = TripStore.LoadSettings();
+        s["theme"] = mode;
+        TripStore.SaveSettings(s);
+        if (App.MWindow?.Content is FrameworkElement fe)
+            fe.RequestedTheme = mode switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
     }
 
     void OnBack(object sender, RoutedEventArgs e) => Frame.GoBack();
 
     void OnLangChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_loading) return;
         if (CbLang.SelectedItem is not ComboBoxItem it) return;
         var code = (string)it.Tag;
         if (code != Localization.L.Code) Localization.L.Set(code);
@@ -51,21 +91,29 @@ public sealed partial class SettingsPage : Page
         var ok = Localization.L.ImportPack(file.Path, out var code, out var err);
         if (ok)
         {
-            // 刷新语言下拉并选中新包
-            var idx = CbLang.SelectedIndex;
-            var items = CbLang.Items.OfType<ComboBoxItem>().ToList();
             CbLang.Items.Clear();
             foreach (var a in Localization.L.Available)
                 CbLang.Items.Add(new ComboBoxItem { Content = a.Name + (a.BuiltIn ? "" : "（导入）"), Tag = a.Code });
             var sel = CbLang.Items.OfType<ComboBoxItem>().FirstOrDefault(x => (string)x.Tag == Localization.L.Code);
             if (sel != null) CbLang.SelectedItem = sel;
-            _ = idx;
-            var dlgOk = new ContentDialog { XamlRoot = Content.XamlRoot, Title = "导入成功", Content = $"语言包：{code}", CloseButtonText = "好" };
+            var dlgOk = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = Localization.L.T("settings.importLangOk").Replace("{code}", code),
+                Content = code,
+                CloseButtonText = Localization.L.T("common.ok"),
+            };
             _ = dlgOk.ShowAsync();
         }
         else
         {
-            var dlgErr = new ContentDialog { XamlRoot = Content.XamlRoot, Title = "导入失败", Content = err, CloseButtonText = "好" };
+            var dlgErr = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = Localization.L.T("settings.importLangFail"),
+                Content = err,
+                CloseButtonText = Localization.L.T("common.ok"),
+            };
             _ = dlgErr.ShowAsync();
         }
     }

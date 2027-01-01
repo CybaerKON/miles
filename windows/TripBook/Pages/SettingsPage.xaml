@@ -44,7 +44,7 @@
                         </Grid>
                         <Grid Padding="4,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <TextBlock x:Name="TxTheme" FontSize="13" />
-                            <ComboBox Grid.Column="1" Width="220" SelectedIndex="0">
+                            <ComboBox x:Name="CbTheme" Grid.Column="1" Width="220" SelectedIndex="0" SelectionChanged="OnThemeChanged">
                                 <ComboBoxItem Content="跟随系统" /><ComboBoxItem Content="浅色" /><ComboBoxItem Content="深色" />
                             </ComboBox>
                         </Grid>

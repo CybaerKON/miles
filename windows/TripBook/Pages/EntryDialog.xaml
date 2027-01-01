@@ -3,38 +3,47 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="条目">
-    <StackPanel MinWidth="380" Spacing="8">
-        <TextBox x:Name="TbDate" Header="日期（yyyy-MM-dd）" />
-        <Grid ColumnDefinitions="*,8,*">
-            <TextBox x:Name="TbStart" Header="开始时间（HH:mm）" PlaceholderText="09:00" />
-            <TextBox x:Name="TbEnd" Grid.Column="2" Header="结束时间（可选）" PlaceholderText="11:30" />
-        </Grid>
-        <TextBox x:Name="TbPlace" Header="地点 / 做什么" PlaceholderText="打车去白沙古镇 / 冰川公园大索道" />
-        <ComboBox x:Name="CbKind" Header="类型" SelectedIndex="0" SelectionChanged="OnKindChanged" HorizontalAlignment="Stretch">
-            <ComboBoxItem Tag="activity" IsSelected="True">游玩</ComboBoxItem>
-            <ComboBoxItem Tag="transport">交通</ComboBoxItem>
-            <ComboBoxItem Tag="meal">吃喝</ComboBoxItem>
-            <ComboBoxItem Tag="other">其他</ComboBoxItem>
-        </ComboBox>
-        <ComboBox x:Name="CbMode" Header="交通方式" SelectedIndex="0" Visibility="Collapsed" HorizontalAlignment="Stretch">
-            <ComboBoxItem Tag="bus">公交 / 班车</ComboBoxItem>
-            <ComboBoxItem Tag="taxi">打车</ComboBoxItem>
-            <ComboBoxItem Tag="train">火车</ComboBoxItem>
-            <ComboBoxItem Tag="flight">飞机</ComboBoxItem>
-            <ComboBoxItem Tag="walk">步行</ComboBoxItem>
-            <ComboBoxItem Tag="other">其他</ComboBoxItem>
-        </ComboBox>
-        <TextBox x:Name="TbCost" Header="金额（元，可 0）" />
-        <TextBox x:Name="TbCoord" Header="导航坐标（纬度,经度，可选——可从其他 App 分享后粘贴）" PlaceholderText="27.1191,100.1701" />
-        <TextBox x:Name="TbNote" Header="备注（文字块）" AcceptsReturn="True" Height="72" />
-        <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button x:Name="BtnPhoto" Click="OnAddPhoto">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon Glyph="&#xE8B9;" FontSize="13" />
-                    <TextBlock x:Name="TxPhoto" Text="添加图片…" />
+    <ScrollViewer MaxHeight="560" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MinWidth="460" Spacing="8">
+            <CalendarDatePicker x:Name="DpDate" Header="日期" PlaceholderText="选择日期" HorizontalAlignment="Stretch" />
+            <Grid ColumnDefinitions="*,8,*">
+                <StackPanel>
+                    <TextBlock x:Name="TxStartLabel" FontSize="12" Foreground="#57544D" />
+                    <TimePicker x:Name="TpStart" ClockIdentifier="12HourClock" />
                 </StackPanel>
-            </Button>
-            <TextBlock x:Name="TxPhotoCount" VerticalAlignment="Center" Opacity="0.7" FontSize="11.5" />
+                <StackPanel Grid.Column="2">
+                    <CheckBox x:Name="CbHasEnd" Content="添加结束时间" Checked="OnEndToggle" Unchecked="OnEndToggle" />
+                    <TimePicker x:Name="TpEnd" ClockIdentifier="12HourClock" Visibility="Collapsed" />
+                </StackPanel>
+            </Grid>
+            <TextBox x:Name="TbPlace" Header="地点 / 做什么" PlaceholderText="如：丽江古城 · 木府" MaxLength="120" />
+            <ComboBox x:Name="CbKind" Header="类型" SelectedIndex="0" SelectionChanged="OnKindChanged" HorizontalAlignment="Stretch">
+                <ComboBoxItem Tag="activity" IsSelected="True">游玩</ComboBoxItem>
+                <ComboBoxItem Tag="transport">交通</ComboBoxItem>
+                <ComboBoxItem Tag="meal">吃喝</ComboBoxItem>
+                <ComboBoxItem Tag="other">其他</ComboBoxItem>
+            </ComboBox>
+            <ComboBox x:Name="CbMode" Header="交通方式" SelectedIndex="0" Visibility="Collapsed" HorizontalAlignment="Stretch">
+                <ComboBoxItem Tag="bus">公交 / 班车</ComboBoxItem>
+                <ComboBoxItem Tag="taxi">打车</ComboBoxItem>
+                <ComboBoxItem Tag="train">火车</ComboBoxItem>
+                <ComboBoxItem Tag="flight">飞机</ComboBoxItem>
+                <ComboBoxItem Tag="walk">步行</ComboBoxItem>
+                <ComboBoxItem Tag="other">其他</ComboBoxItem>
+            </ComboBox>
+            <TextBox x:Name="TbCost" Header="金额（元）" TextChanged="OnCostChanged" />
+            <TextBlock x:Name="TxCostErr" Foreground="#B3261E" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed" />
+            <TextBox x:Name="TbCoord" Header="导航坐标（纬度,经度，可选）" PlaceholderText="27.1191,100.1701" TextChanged="OnCoordChanged" />
+            <TextBlock x:Name="TxCoordErr" Foreground="#B3261E" FontSize="11" TextWrapping="Wrap" Visibility="Collapsed" />
+            <TextBlock x:Name="TxNoteLabel" FontSize="12" Foreground="#57544D" Margin="0,4,0,0" />
+            <TextBlock x:Name="TxNoteEmpty" FontSize="11.5" Foreground="#8A867C" TextWrapping="Wrap" />
+            <StackPanel x:Name="BlocksPanel" Spacing="6" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="BtnAddText" Click="OnAddText" />
+                <Button x:Name="BtnAddImage" Click="OnAddImage" />
+                <Button x:Name="BtnAddVideo" Click="OnAddVideo" />
+            </StackPanel>
+            <TextBlock x:Name="TxFormErr" Foreground="#B3261E" FontSize="11.5" TextWrapping="Wrap" Visibility="Collapsed" />
         </StackPanel>
-    </StackPanel>
+    </ScrollViewer>
 </ContentDialog>

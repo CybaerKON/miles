@@ -20,7 +20,7 @@ public record TripItem(
     [property: JsonPropertyName("time_end")] string? TimeEnd,
     [property: JsonPropertyName("place")] string Place,
     [property: JsonPropertyName("coord")] Coord? Coord,
-    [property: JsonPropertyName("cost")] long Cost,
+    [property: JsonPropertyName("cost")] double Cost,
     [property: JsonPropertyName("transport_mode")] string? TransportMode,
     [property: JsonPropertyName("note_blocks")] List<NoteBlock> NoteBlocks,
     [property: JsonPropertyName("updated_at")] string UpdatedAt);
@@ -44,7 +44,7 @@ public class Trip
     [JsonPropertyName("updated_at")] public string UpdatedAt { get; set; } = "";
     [JsonPropertyName("days")] public List<Day> Days { get; set; } = new();
 
-    public long TotalCost => Days.Sum(d => d.Items.Sum(i => i.Cost));
+    public double TotalCost => Days.Sum(d => d.Items.Sum(i => i.Cost));
     public int ItemCount => Days.Sum(d => d.Items.Count);
     public int PhotoCount => Days.Sum(d => d.Items.Sum(i => i.NoteBlocks.Count(b => b.Type == "image")));
 

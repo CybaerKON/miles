@@ -9,6 +9,15 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = "Miles 万里";
+        var st = Data.TripStore.LoadSettings();
+        var theme = st.TryGetValue("theme", out var v) ? v : "system";
+        if (Content is FrameworkElement fe)
+            fe.RequestedTheme = theme switch
+            {
+                "light" => ElementTheme.Light,
+                "dark" => ElementTheme.Dark,
+                _ => ElementTheme.Default,
+            };
         Nav.SelectionChanged += (_, _) =>
         {
             var tag = (Nav.SelectedItem as NavigationViewItem)?.Tag?.ToString();

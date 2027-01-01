@@ -6,34 +6,51 @@
         <StackPanel Spacing="10" MaxWidth="860" HorizontalAlignment="Stretch">
             <TextBlock x:Name="TxTitle" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,4" />
 
-            <TextBlock x:Name="GrpAccount" FontSize="12" Foreground="#8A867C" Margin="2,2,0,4" />
+            <TextBlock x:Name="GrpAccount" FontSize="12" Foreground="#8A867C" Margin="2,2,0,2" />
             <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="14">
-                <StackPanel Spacing="8">
-                    <TextBlock x:Name="TxAccount" FontSize="12.5" />
-                    <TextBlock x:Name="TxSync" FontSize="12" Foreground="#8A867C" TextWrapping="Wrap" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="TxName" FontSize="14" FontWeight="SemiBold" />
+                    <TextBlock x:Name="TxAccount" FontSize="12" Foreground="#57544D" />
+                    <TextBlock x:Name="TxSync" FontSize="11.5" Foreground="#8A867C" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="GrpData" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
+            <TextBlock x:Name="GrpData" FontSize="12" Foreground="#8A867C" Margin="2,8,0,2" />
             <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="6,4">
                 <StackPanel>
                     <Button x:Name="BtnImport" Click="OnImport" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
+                    <Button x:Name="BtnExportSelected" Click="OnExportSelected" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
                     <Button x:Name="BtnExportAll" Click="OnExportAll" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
                     <Button x:Name="BtnBackends" Click="OnBackends" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8" />
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="GrpProfile" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
-            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="14">
-                <StackPanel Spacing="6">
-                    <TextBlock x:Name="TxBasic" FontSize="12.5" />
-                    <TextBlock x:Name="TxHealth" FontSize="12.5" />
-                    <TextBlock x:Name="TxEmergency" FontSize="12.5" />
-                    <TextBlock x:Name="TxLockInfo" FontSize="11" Foreground="#8A867C" TextWrapping="Wrap" />
+            <TextBlock x:Name="GrpProfile" FontSize="12" Foreground="#8A867C" Margin="2,8,0,2" />
+            <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="10,8">
+                <StackPanel Spacing="4">
+                    <Button x:Name="BtnBasic" Click="OnEditBasic" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="6,6">
+                        <StackPanel>
+                            <TextBlock x:Name="TxBasicTitle" FontSize="13" Foreground="#57544D" />
+                            <TextBlock x:Name="TxBasic" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnHealth" Click="OnEditHealth" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="6,6">
+                        <StackPanel>
+                            <TextBlock x:Name="TxHealthTitle" FontSize="13" Foreground="#57544D" />
+                            <TextBlock x:Name="TxHealth" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnEmergency" Click="OnEditEmergency" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="6,6">
+                        <StackPanel>
+                            <TextBlock x:Name="TxEmergencyTitle" FontSize="13" Foreground="#57544D" />
+                            <TextBlock x:Name="TxEmergency" FontSize="12.5" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="TxLockInfo" FontSize="11" Foreground="#8A867C" TextWrapping="Wrap" Margin="6,4,6,2" />
                 </StackPanel>
             </Border>
 
-            <TextBlock x:Name="GrpOther" FontSize="12" Foreground="#8A867C" Margin="2,8,0,4" />
+            <TextBlock x:Name="GrpOther" FontSize="12" Foreground="#8A867C" Margin="2,8,0,2" />
             <Border Background="White" CornerRadius="10" BorderBrush="#E4E2DC" BorderThickness="1" Padding="6,4">
                 <Button x:Name="BtnSettings" Click="OnSettings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="10,8">
                     <StackPanel Orientation="Horizontal" Spacing="10">

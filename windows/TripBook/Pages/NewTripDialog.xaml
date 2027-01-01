@@ -7,8 +7,10 @@
     SecondaryButtonText="取消"
     PrimaryButtonClick="OnSave">
     <StackPanel MinWidth="340" Spacing="10">
-        <TextBox x:Name="TbTitle" Header="标题" PlaceholderText="如：滇西北 7 日" />
-        <TextBox x:Name="TbStart" Header="开始日期（yyyy-MM-dd）" PlaceholderText="2027-03-01" />
-        <TextBox x:Name="TbEnd" Header="结束日期（可选）" PlaceholderText="2027-03-07" />
+        <TextBox x:Name="TbTitle" Header="标题" PlaceholderText="如：滇西北 7 日" MaxLength="100" />
+        <CalendarDatePicker x:Name="DpStart" Header="开始日期" PlaceholderText="选择日期" HorizontalAlignment="Stretch" />
+        <CheckBox x:Name="CbHasEnd" Content="设置结束日期" IsChecked="True" Checked="OnEndToggle" Unchecked="OnEndToggle" />
+        <CalendarDatePicker x:Name="DpEnd" Header="结束日期（可选）" PlaceholderText="选择日期" HorizontalAlignment="Stretch" />
+        <TextBlock x:Name="TxErr" Foreground="#B3261E" FontSize="11.5" TextWrapping="Wrap" Visibility="Collapsed" />
     </StackPanel>
 </ContentDialog>

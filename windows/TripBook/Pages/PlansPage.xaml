@@ -4,8 +4,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Padding="24" RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="*,Auto" Grid.Row="0">
-            <TextBlock x:Name="TxTitle" FontSize="24" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock x:Name="TxTitle" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock x:Name="TxHint" FontSize="11.5" Foreground="#8A867C" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+            </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="8">
+                <Button x:Name="ExportBtn" Click="OnExport" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE898;" FontSize="14" />
+                        <TextBlock x:Name="TxExport" />
+                    </StackPanel>
+                </Button>
                 <Button x:Name="DeleteBtn" Click="OnDelete" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon Glyph="&#xE74D;" FontSize="14" />
@@ -21,7 +30,7 @@
             </StackPanel>
         </Grid>
         <ListView x:Name="TripList" Grid.Row="1" Margin="0,14,0,0"
-                  SelectionMode="Extended" DoubleTapped="OnOpen">
+                  SelectionMode="Extended" DoubleTapped="OnOpen" SelectionChanged="OnSelectionChanged">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="14" Padding="6">
