@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.*
 import com.tripbook.app.data.model.Coord
 import com.tripbook.app.data.model.EntryKind
+import com.tripbook.app.data.model.Item
 import kotlinx.coroutines.flow.Flow
 
 /** Room 存储层。R6：旅程以 tripId 分区，删除 trip 即级联清空其条目。 */

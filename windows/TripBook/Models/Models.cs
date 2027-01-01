@@ -29,22 +29,28 @@ public record Day(
     [property: JsonPropertyName("date")] string Date,
     [property: JsonPropertyName("items")] List<TripItem> Items);
 
-public record Trip(
-    [property: JsonPropertyName("id")] string Id,
-    [property: JsonPropertyName("title")] string Title,
-    [property: JsonPropertyName("date_start")] string DateStart,
-    [property: JsonPropertyName("date_end")] string? DateEnd,
-    [property: JsonPropertyName("created_at")] string CreatedAt,
-    [property: JsonPropertyName("updated_at")] string UpdatedAt,
-    [property: JsonPropertyName("days")] List<Day> Days)
+public class Trip
 {
+    public Trip() { }
+
+    public Trip(string id, string title, string dateStart, string? dateEnd, string createdAt, string updatedAt, List<Day> days)
+    { Id = id; Title = title; DateStart = dateStart; DateEnd = dateEnd; CreatedAt = createdAt; UpdatedAt = updatedAt; Days = days; }
+
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("title")] public string Title { get; set; } = "";
+    [JsonPropertyName("date_start")] public string DateStart { get; set; } = "";
+    [JsonPropertyName("date_end")] public string? DateEnd { get; set; }
+    [JsonPropertyName("created_at")] public string CreatedAt { get; set; } = "";
+    [JsonPropertyName("updated_at")] public string UpdatedAt { get; set; } = "";
+    [JsonPropertyName("days")] public List<Day> Days { get; set; } = new();
+
     public long TotalCost => Days.Sum(d => d.Items.Sum(i => i.Cost));
     public int ItemCount => Days.Sum(d => d.Items.Count);
     public int PhotoCount => Days.Sum(d => d.Items.Sum(i => i.NoteBlocks.Count(b => b.Type == "image")));
 
     /// R11：date + time_start 自动排序扁平视图
     public IEnumerable<(string Date, TripItem Item)> SortedItems() =>
-        Days.OrderBy(d => d.Date).SelectMany(d => d.Items.OrderBy(i => i.time_start), (d, i) => (d.Date, i));
+        Days.OrderBy(d => d.Date).SelectMany(d => d.Items.OrderBy(i => i.TimeStart), (d, i) => (d.Date, i));
 
     public Day EnsureDay(string date)
     {

@@ -101,7 +101,8 @@ public static class L
             var name = meta.GetProperty("name").GetString() ?? code;
             var dest = Path.Combine(UserLangs, $"{code}.json");
             File.Copy(srcPath, dest, overwrite: true);
-            if (Available.All(a => a.Code != code)) Available.Add(new LangInfo(code, name, false));
+            var codeLocal = code;
+            if (Available.All(a => a.Code != codeLocal)) Available.Add(new LangInfo(codeLocal, name, false));
             return true;
         }
         catch (Exception ex) { error = ex.Message; return false; }

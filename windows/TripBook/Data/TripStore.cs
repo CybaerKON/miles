@@ -78,7 +78,10 @@ public static class TripStore
             var t = JsonSerializer.Deserialize<Trip>(json, Json);
             if (t == null || string.IsNullOrEmpty(t.Id)) return null;
             if (Load(t.Id) != null) // 撞 id → 存为副本
-                t = t with { Id = Guid.NewGuid().ToString("N"), Title = t.Title + "（导入副本）" };
+            {
+                t.Id = Guid.NewGuid().ToString("N");
+                t.Title = t.Title + "（导入副本）";
+            }
             Save(t);
             return t;
         }

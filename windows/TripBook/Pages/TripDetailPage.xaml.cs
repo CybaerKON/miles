@@ -75,7 +75,7 @@ public sealed partial class TripDetailPage : Page
             grid.Children.Add(amount);
             sp.Children.Add(grid);
         }
-        sp.Children.Add(new Microsoft.UI.Xaml.Controls.HorizontalDivider { Margin = new Thickness(0, 6, 0, 6) });
+        sp.Children.Add(new Border { Height = 1, Background = ColorBrush(0xFFE4E2DC), Margin = new Thickness(0, 6, 0, 6) });
         var total = new Grid { ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) } } };
         total.Children.Add(new TextBlock { Text = Localization.L.T("overview.total"), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, FontSize = 13.5 });
         var tb = new TextBlock { Text = $"¥{_trip.TotalCost}", FontSize = 16, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = ColorBrush(0xFFA63D2A) };
@@ -114,7 +114,7 @@ public sealed partial class TripDetailPage : Page
             b.Click += (_, _) => { _selDate = d; Rebuild(); };
             sp.Children.Add(b);
         }
-        return new ScrollViewer { Content = sp, HorizontalScrollMode = Microsoft.UI.Xaml.Controls.ScrollScrollMode.Auto,
+        return new ScrollViewer { Content = sp, HorizontalScrollMode = Microsoft.UI.Xaml.Controls.ScrollMode.Auto,
             HorizontalScrollBarVisibility = Microsoft.UI.Xaml.Controls.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Microsoft.UI.Xaml.Controls.ScrollBarVisibility.Disabled, Margin = new Thickness(0, 2, 0, 0) };
     }
 
@@ -306,8 +306,8 @@ public sealed partial class TripDetailPage : Page
         BorderThickness = new Thickness(1),
     };
 
-    static Windows.UI.Color Color(int rgb) =>
-        Microsoft.UI.ColorHelper.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8 & 0xFF), (byte)(rgb & 0xFF));
+    static Windows.UI.Color Color(int rgb) => new()
+    { A = 255, R = (byte)(rgb >> 16), G = (byte)((rgb >> 8) & 0xFF), B = (byte)(rgb & 0xFF) };
 
     static SolidColorBrush ColorBrush(int rgb) => new(Color(rgb));
 

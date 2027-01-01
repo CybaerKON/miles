@@ -24,9 +24,15 @@ public sealed partial class NewTripDialog : ContentDialog
         if (!System.Text.RegularExpressions.Regex.IsMatch(start, @"^\d{4}-\d{2}-\d{2}$"))
         { args.Cancel = true; return; }
         var end = TbEnd.Text.Trim();
-        Result = new Trip(Guid.NewGuid().ToString("N"), title, start,
-            end.Length == 14 ? end : null,
-            DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz"),
-            DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz"), new List<Day>());
+        Result = new Trip
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Title = title,
+            DateStart = start,
+            DateEnd = end.Length == 10 ? end : null,
+            CreatedAt = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz"),
+            UpdatedAt = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz"),
+            Days = new List<Day>(),
+        };
     }
 }

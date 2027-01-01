@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.*
 import com.tripbook.app.ui.heatmap.HeatmapScreen
 import com.tripbook.app.ui.mine.MineScreen
+import com.tripbook.app.ui.plan.PlanDetailScreen
 import com.tripbook.app.ui.plan.PlanListScreen
 import com.tripbook.app.ui.theme.TripBookTheme
 
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }) { pad ->
-                    NavHost(nav, Modifier.padding(pad), startDestination = "plans") {
+                    NavHost(navController = nav, startDestination = "plans", modifier = Modifier.padding(pad)) {
                         composable("plans") { PlanListScreen(onOpen = { nav.navigate("trip/$it") }) }
                         composable("trip/{tripId}") { PlanDetailScreen(it.arguments?.getString("tripId") ?: "") }
                         composable("heatmap") { HeatmapScreen() }

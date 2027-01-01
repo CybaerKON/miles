@@ -63,7 +63,7 @@ public sealed partial class MinePage : Page
         var n = 0;
         foreach (var t in TripStore.LoadAll())
         {
-            var f = await folder.CreateFileAsync($"{t.Title}-{t.Id[..8]}.tripbook.json", CreationCollisionOption.ReplaceExisting);
+            var f = await folder.CreateFileAsync($"{t.Title}-{t.Id[..8]}.tripbook.json", Windows.Storage.CreationCollisionOption.ReplaceExisting);
             await Windows.Storage.FileIO.WriteTextAsync(f, TripStore.Export(t));
             n++;
         }
