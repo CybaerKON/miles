@@ -224,6 +224,10 @@
     "diag.none": "None",
     "diag.importanceHigh": "High",
     "diag.importanceDefault": "Default",
-    "diag.importanceLow": "Low"
+    "diag.importanceLow": "Low",
+    "settings.livePromoBanner": "Live Updates not allowed: tap to enable in system settings (Fluid Cloud / Live Updates)",
+    "settings.livePromoOpen": "Enable Live Updates permission",
+    "diag.oppoOld": "ColorOS 15 or below: third-party apps cannot enter Fluid Cloud (OPPO enterprise allow-list only); a regular ongoing notification will be shown. On ColorOS 16+, grant Live Updates for this app in system settings",
+    "diag.promoOff": "Not allowed (go to Live activities → enable)"
   }
 }

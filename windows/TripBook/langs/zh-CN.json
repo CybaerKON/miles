@@ -224,6 +224,10 @@
     "diag.none": "无",
     "diag.importanceHigh": "高",
     "diag.importanceDefault": "默认",
-    "diag.importanceLow": "低"
+    "diag.importanceLow": "低",
+    "settings.livePromoBanner": "实时通知未授权：点此到系统开启（流体云 / 实时通知）",
+    "settings.livePromoOpen": "去开启实时通知授权",
+    "diag.oppoOld": "ColorOS 15 及以下：第三方应用无法进入流体云（需 OPPO 企业白名单），只能显示普通常驻通知；ColorOS 16+ 请在系统「实时通知」中授权本应用",
+    "diag.promoOff": "未授权（去 实时活动 → 授权入口 开启）"
   }
 }

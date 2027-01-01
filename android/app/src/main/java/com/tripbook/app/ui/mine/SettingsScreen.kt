@@ -121,6 +121,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                     TextButton(onClick = { openPromoSettings(ctx); showDiag = false }, contentPadding = PaddingValues(horizontal = 4.dp)) {
                         Text(Lang.t("settings.liveOpenPromo"))
                     }
+                    TextButton(onClick = { openPromoSettings(ctx); showDiag = false }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(Lang.t("settings.livePromoOpen"))
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { showDiag = false }) { Text(Lang.t("common.close")) } },
@@ -157,7 +160,28 @@ fun SettingsScreen(onBack: () -> Unit) {
 
             SectionLabel(Lang.t("settings.live"))
             TCard {
-                TRowSwitch(Lang.t("settings.livePush"), sub = Lang.t("settings.livePushSub"), checked = Prefs.livePush.value) { Prefs.setLive(it) }
+                TRowSwitch(Lang.t("settings.livePush"), sub = Lang.t("settings.livePushSub"), checked = Prefs.livePush.value) {
+                    Prefs.setLive(it)
+                    if (it && Build.VERSION.SDK_INT >= 36 && Notifier.canPromote(ctx) == false) {
+                        openPromoSettings(ctx)
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= 36 && Notifier.canPromote(ctx) == false) {
+                    HDivider()
+                    TextButton(onClick = { openPromoSettings(ctx) }, modifier = Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.ErrorOutline, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                Lang.t("settings.livePromoBanner"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Icon(Icons.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline)
+                        }
+                    }
+                }
                 HDivider()
                 TextButton(onClick = {
                     if (Build.VERSION.SDK_INT >= 33 &&
@@ -243,13 +267,20 @@ private fun openNotifSettings(ctx: android.content.Context) {
 }
 
 private fun openPromoSettings(ctx: android.content.Context) {
-    val ok = runCatching {
-        ctx.startActivity(
-            Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-        )
-        true
-    }.getOrDefault(false)
-    if (!ok) openNotifSettings(ctx)
+    val actions = listOf(
+        "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS",
+        Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS,
+    )
+    for (action in actions) {
+        val ok = runCatching {
+            ctx.startActivity(
+                Intent(action)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+            )
+            true
+        }.getOrDefault(false)
+        if (ok) return
+    }
+    openNotifSettings(ctx)
 }

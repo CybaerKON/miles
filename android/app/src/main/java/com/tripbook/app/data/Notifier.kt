@@ -73,6 +73,19 @@ object Notifier {
 
     private fun isSamsung(): Boolean = brand().contains("samsung")
 
+    private fun isOppoFamily(): Boolean {
+        val b = brand()
+        return b.contains("oppo") || b.contains("oneplus") || b.contains("realme")
+    }
+
+    /** 系统是否允许发布 Live Updates（API 36+；false = 用户未在系统设置里开启） */
+    fun canPromote(ctx: Context): Boolean? {
+        if (Build.VERSION.SDK_INT < 36) return null
+        return runCatching {
+            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canPostPromotedNotifications()
+        }.getOrNull()
+    }
+
     private fun samsungNowBar(ctx: Context): Boolean =
         runCatching { ctx.packageManager.hasSystemFeature("com.samsung.feature.nowbar") }.getOrDefault(false)
 
@@ -505,9 +518,12 @@ object Notifier {
         if (Build.VERSION.SDK_INT >= 36) {
             val allowed = runCatching { nm.canPostPromotedNotifications() }.getOrNull()
             out.add("${Lang.t("diag.liveUpdates")}: ${Lang.t("diag.supported")}")
-            out.add("${Lang.t("diag.promoAllowed")}: ${when (allowed) { true -> Lang.t("common.yes"); false -> Lang.t("common.no"); null -> "-" }}")
+            out.add("${Lang.t("diag.promoAllowed")}: ${when (allowed) { true -> Lang.t("common.yes"); false -> Lang.t("diag.promoOff"); null -> "-" }}")
         } else {
             out.add("${Lang.t("diag.liveUpdates")}: ${Lang.t("diag.unsupported")} (API < 36)")
+        }
+        if (isOppoFamily() && Build.VERSION.SDK_INT < 36) {
+            out.add(Lang.t("diag.oppoOld"))
         }
         if (isXiaomi()) {
             val proto = runCatching { Settings.System.getInt(ctx.contentResolver, "notification_focus_protocol", 0) }.getOrDefault(0)

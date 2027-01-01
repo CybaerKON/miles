@@ -16,7 +16,7 @@ android {
         targetSdk = 34
         // 版本号随 CI 运行号单调递增，保证覆盖安装不会降级
         versionCode = 1000 + ((System.getenv("RUN_NUMBER") ?: "1").toIntOrNull() ?: 1)
-        versionName = "0.2.2"
+        versionName = "0.2.3"
     }
     signingConfigs {
         create("stable") {
