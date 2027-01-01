@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: "8.9" }
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miles-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
+  windows:
+    name: Windows exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "9.0.x" }
+      - name: Build (self-contained win-x64)
+        run: dotnet build TripBook.csproj -c Release -r win-x64
+        working-directory: windows/TripBook
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miles-windows-x64
+          path: windows/TripBook/bin/Release/net9.0-windows10.0.19041.0/win-x64/**
