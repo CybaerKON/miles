@@ -5,9 +5,11 @@ import androidx.room.*
 import com.tripbook.app.data.model.Coord
 import com.tripbook.app.data.model.EntryKind
 import com.tripbook.app.data.model.Item
+import com.tripbook.app.data.model.NoteBlock
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.builtins.ListSerializer
 
-/** Room 存储层。R6：旅程以 tripId 分区，删除 trip 即级联清空其条目。 */
+/** Room 存储层。R6：旅程以 tripId 分区，删除 trip 级联清空其条目。 */
 
 @Entity(tableName = "trips")
 data class TripEntity(
@@ -40,7 +42,7 @@ data class ItemEntity(
     val coordSource: String?,
     val cost: Long,
     val transportMode: String?,
-    val noteJson: String,          // noteBlocks 序列化
+    val noteJson: String,          // noteBlocks JSON
     val updatedAt: String
 )
 
@@ -49,15 +51,23 @@ interface TripDao {
     @Query("SELECT * FROM trips ORDER BY dateStart DESC")
     fun observeTrips(): Flow<List<TripEntity>>
 
+    @Query("SELECT * FROM trips WHERE id = :id")
+    fun observeTrip(id: String): Flow<TripEntity?>
+
     @Query("SELECT * FROM items WHERE tripId = :tripId ORDER BY date, timeStart")
     fun observeItems(tripId: String): Flow<List<ItemEntity>>
 
-    /** 热力图聚合查询：时间范围内的条目（跨全部旅程） */
-    @Query("SELECT * FROM items WHERE date BETWEEN :from AND :to ORDER BY date, timeStart")
-    suspend fun itemsInRange(from: String, to: String): List<ItemEntity>
+    @Query("SELECT * FROM trips WHERE id = :id")
+    suspend fun getTripRow(id: String): TripEntity?
 
-    @Query("SELECT COUNT(*) FROM items WHERE tripId = :tripId")
-    suspend fun countItems(tripId: String): Int
+    @Query("SELECT * FROM items WHERE tripId = :tripId ORDER BY date, timeStart")
+    suspend fun getItems(tripId: String): List<ItemEntity>
+
+    @Query("SELECT * FROM items ORDER BY date, timeStart")
+    suspend fun allItems(): List<ItemEntity>
+
+    @Query("SELECT * FROM items ORDER BY date, timeStart")
+    fun observeAllItems(): Flow<List<ItemEntity>>
 
     @Upsert suspend fun upsertTrip(trip: TripEntity)
     @Upsert suspend fun upsertItems(items: List<ItemEntity>)
@@ -65,8 +75,8 @@ interface TripDao {
     @Query("DELETE FROM trips WHERE id = :tripId")
     suspend fun deleteTrip(tripId: String)
 
-    @Query("DELETE FROM items WHERE id IN (:ids)")
-    suspend fun deleteItems(ids: List<String>)
+    @Query("DELETE FROM items WHERE tripId = :tripId")
+    suspend fun deleteItemsOfTrip(tripId: String)
 }
 
 @Database(entities = [TripEntity::class, ItemEntity::class], version = 1, exportSchema = false)
@@ -86,8 +96,18 @@ fun Item.toEntity(tripId: String, date: String): ItemEntity = ItemEntity(
     id = id, tripId = tripId, date = date, timeStart = timeStart, timeEnd = timeEnd,
     kind = kind, place = place, lat = coord?.lat, lng = coord?.lng,
     coordSource = coord?.source, cost = cost, transportMode = transportMode,
-    noteJson = "", updatedAt = updatedAt
+    noteJson = com.tripbook.app.data.model.AppJson.encodeToString(
+        ListSerializer(NoteBlock.serializer()), noteBlocks),
+    updatedAt = updatedAt
 )
 
-val ItemEntity.asCoord: Coord? get() =
-    if (lat != null && lng != null) Coord(lat, lng, coordSource ?: "amap") else null
+fun ItemEntity.toItem(): Item = Item(
+    id = id, kind = kind, timeStart = timeStart, timeEnd = timeEnd, place = place,
+    coord = if (lat != null && lng != null) Coord(lat, lng, coordSource ?: "amap") else null,
+    cost = cost, transportMode = transportMode,
+    noteBlocks = runCatching {
+        com.tripbook.app.data.model.AppJson.decodeFromString(
+            ListSerializer(NoteBlock.serializer()), noteJson)
+    }.getOrDefault(emptyList()),
+    updatedAt = updatedAt
+)
