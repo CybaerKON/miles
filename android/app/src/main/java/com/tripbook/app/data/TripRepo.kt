@@ -166,7 +166,7 @@ class TripRepo(private val ctx: Context) {
         return trip
     }
 
-    suspend fun totalTrips(): Int = kotlinx.coroutines.flow.firstOrNull(dao.observeTrips())?.size ?: 0
+    suspend fun totalTrips(): Int = dao.observeTrips().firstOrNull()?.size ?: 0
 
     private fun buildTrip(t: TripEntity, items: List<ItemEntity>): Trip {
         val days = items.groupBy { it.date }.toSortedMap()
