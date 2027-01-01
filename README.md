@@ -1,6 +1,8 @@
-# TripBook（codename）· 行程书
+# Miles 万里（codename: tripbook）
 
 多端原生旅行日志：**行程 + 花费 + 热力统计 + 多端同步**。五端全部原生实现（R1），一致性靠共享《数据规范》+ fixtures 测试数据约束。
+
+> 定名 **Miles · 万里**（行万里路；docs/07-brand.md）。技术标识暂为 tripbook / com.tripbook.app，发布前统一评估。
 
 ## 决策（2027-01-01 已锁定 → docs/05-decisions-locked.md）
 - **D1** Android + Windows 双线并行先行；iOS/macOS 用户新版 Mac 编译（shared-swift + XcodeGen）；鸿蒙最后。
