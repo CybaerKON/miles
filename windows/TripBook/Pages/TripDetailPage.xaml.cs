@@ -306,10 +306,10 @@ public sealed partial class TripDetailPage : Page
         BorderThickness = new Thickness(1),
     };
 
-    static Windows.UI.Color Color(int rgb) => new()
+    static Windows.UI.Color Color(uint rgb) => new()
     { A = 255, R = (byte)(rgb >> 16), G = (byte)((rgb >> 8) & 0xFF), B = (byte)(rgb & 0xFF) };
 
-    static SolidColorBrush ColorBrush(int rgb) => new(Color(rgb));
+    static SolidColorBrush ColorBrush(uint rgb) => new(Color(rgb));
 
     static string KindGlyph(EntryKind k) => k switch
     {
