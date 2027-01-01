@@ -8,6 +8,8 @@
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- dotnet CLI 无 VS 的 PRI 打包任务；unpackaged 应用无需本地 PRI 生成 -->
+    <EnableMrtResourceGeneration>false</EnableMrtResourceGeneration>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
