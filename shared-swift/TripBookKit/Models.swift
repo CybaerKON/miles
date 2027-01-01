@@ -16,7 +16,7 @@ public struct Coord: Codable, Hashable, Sendable {
 }
 
 public struct NoteBlock: Codable, Hashable, Sendable {
-    public var type: String          // "text" | "image"
+    public var type: String          // "text" | "image" | "video"
     public var content: String?
     public var media: String?
 }
@@ -28,7 +28,7 @@ public struct TripItem: Codable, Identifiable, Hashable, Sendable {
     public var timeEnd: String?
     public var place: String
     public var coord: Coord?
-    public var cost: Int
+    public var cost: Double
     public var transportMode: String?
     public var noteBlocks: [NoteBlock]
     public var updatedAt: String
@@ -72,5 +72,5 @@ public struct Trip: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// R12：预算自动加和
-    public var totalCost: Int { days.reduce(0) { $0 + $1.items.reduce(0) { $0 + $1.cost } } }
+    public var totalCost: Double { days.reduce(0) { $0 + $1.items.reduce(0) { $0 + $1.cost } } }
 }
