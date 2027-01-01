@@ -27,10 +27,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: "9.0.x" }
-      - name: Build (self-contained win-x64)
-        run: dotnet build TripBook.csproj -c Release -r win-x64
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build (VS MSBuild，含 WinUI 全套打包任务)
+        run: msbuild TripBook.csproj /restore /p:Configuration=Release /p:RuntimeIdentifier=win-x64 /p:WindowsAppSDKSelfContained=true /p:WindowsPackageType=None
         working-directory: windows/TripBook
       - uses: actions/upload-artifact@v4
         with:
