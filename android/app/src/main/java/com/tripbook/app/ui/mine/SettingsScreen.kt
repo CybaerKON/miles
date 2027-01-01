@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,12 +14,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tripbook.app.data.Notifier
 import com.tripbook.app.data.Prefs
 import com.tripbook.app.i18n.Lang
 import com.tripbook.app.ui.HDivider
@@ -26,6 +31,8 @@ import com.tripbook.app.ui.SectionLabel
 import com.tripbook.app.ui.TCard
 import com.tripbook.app.ui.TRow
 import com.tripbook.app.ui.TRowSwitch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** R20：设置二级页——通知 / 实时活动 / 通用（语言·语言包导入·主题）/ 关于。 */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +42,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var langDialog by remember { mutableStateOf(false) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     var themeDialog by remember { mutableStateOf(false) }
+    var showDiag by remember { mutableStateOf(false) }
 
     val langImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -94,6 +102,31 @@ fun SettingsScreen(onBack: () -> Unit) {
         )
     }
 
+    if (showDiag) {
+        val lines by produceState<List<String>>(initialValue = emptyList()) {
+            value = withContext(Dispatchers.IO) { runCatching { Notifier.diagnostics(ctx) }.getOrDefault(emptyList()) }
+        }
+        AlertDialog(
+            onDismissRequest = { showDiag = false },
+            title = { Text(Lang.t("diag.title")) },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                    lines.forEach { line ->
+                        Text(line, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(onClick = { openNotifSettings(ctx); showDiag = false }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(Lang.t("settings.liveOpenSettings"))
+                    }
+                    TextButton(onClick = { openPromoSettings(ctx); showDiag = false }, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text(Lang.t("settings.liveOpenPromo"))
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showDiag = false }) { Text(Lang.t("common.close")) } },
+        )
+    }
+
     val themeLabel = when (Prefs.themeMode.value) {
         "light" -> Lang.t("settings.theme.light")
         "dark" -> Lang.t("settings.theme.dark")
@@ -125,6 +158,38 @@ fun SettingsScreen(onBack: () -> Unit) {
             SectionLabel(Lang.t("settings.live"))
             TCard {
                 TRowSwitch(Lang.t("settings.livePush"), sub = Lang.t("settings.livePushSub"), checked = Prefs.livePush.value) { Prefs.setLive(it) }
+                HDivider()
+                TextButton(onClick = {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        Toast.makeText(ctx, Lang.t("diag.previewNeedPerm"), Toast.LENGTH_SHORT).show()
+                    } else if (!Notifier.previewPosted(ctx)) {
+                        Toast.makeText(ctx, Lang.t("diag.previewNeedPerm"), Toast.LENGTH_SHORT).show()
+                    } else {
+                        Notifier.postPreview(ctx)
+                        Toast.makeText(ctx, Lang.t("diag.previewPosted"), Toast.LENGTH_SHORT).show()
+                    }
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(Lang.t("settings.liveTest"), color = MaterialTheme.colorScheme.onSurface)
+                            Text(Lang.t("settings.liveTestSub"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                        }
+                        Icon(Icons.Filled.PlayArrow, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                HDivider()
+                TextButton(onClick = { showDiag = true }, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(Lang.t("settings.liveDiag"), color = MaterialTheme.colorScheme.onSurface)
+                            Text(Lang.t("settings.liveDiagSub"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                        }
+                        Icon(Icons.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.outline)
+                    }
+                }
                 HDivider()
                 TRowSwitch(Lang.t("settings.lockInfo"), sub = Lang.t("settings.lockInfoSub"), checked = Prefs.lockInfo.value) { Prefs.setLock(it) }
             }
@@ -165,4 +230,26 @@ fun SettingsScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+private fun openNotifSettings(ctx: android.content.Context) {
+    runCatching {
+        ctx.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+        )
+    }
+}
+
+private fun openPromoSettings(ctx: android.content.Context) {
+    val ok = runCatching {
+        ctx.startActivity(
+            Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+        )
+        true
+    }.getOrDefault(false)
+    if (!ok) openNotifSettings(ctx)
 }

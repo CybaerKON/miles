@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.tripbook.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tripbook.app"
@@ -16,7 +16,7 @@ android {
         targetSdk = 34
         // 版本号随 CI 运行号单调递增，保证覆盖安装不会降级
         versionCode = 1000 + ((System.getenv("RUN_NUMBER") ?: "1").toIntOrNull() ?: 1)
-        versionName = "0.2.1"
+        versionName = "0.2.2"
     }
     signingConfigs {
         create("stable") {
@@ -49,7 +49,7 @@ android {
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.09.02")
     implementation(composeBom)
-    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")

@@ -30,6 +30,7 @@ import com.tripbook.app.ui.plan.PlanDetailScreen
 import com.tripbook.app.ui.plan.PlanListScreen
 import com.tripbook.app.ui.theme.TripBookTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -73,7 +74,14 @@ fun AppNav(repo: TripRepo) {
     val liveOn = Prefs.livePush.value
     val lockOn = Prefs.lockInfo.value
     val notifyOn = Prefs.notifyOn.value
-    LaunchedEffect(trips, allItems, liveOn, lockOn, notifyOn) {
+    // 前台每 30 秒重算一次「当前进行中 / 下一项」，让通知内容随时间推进
+    val tick by produceState(0L) {
+        while (true) {
+            delay(30_000L)
+            value = value + 1
+        }
+    }
+    LaunchedEffect(trips, allItems, liveOn, lockOn, notifyOn, tick) {
         withContext(Dispatchers.IO) { runCatching { Notifier.sync(ctx, trips, allItems) } }
     }
 

@@ -19,9 +19,14 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v3
-        with: { gradle-version: "8.9" }
+        with: { gradle-version: "8.11.1" }
       - name: Decode permanent signing keystore
         run: echo "$KEYSTORE_BASE64" | base64 -d > android/app/miles-release.p12
+      - name: Ensure Android SDK platform 36
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" >/dev/null 2>&1 || true
+          fi
       - name: Build debug APK (signed with permanent key)
         run: gradle assembleDebug --no-daemon
         working-directory: android
