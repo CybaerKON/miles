@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "dgSpecHash": "NR7D3CP6CT8=",
+  "success": false,
+  "projectFilePath": "D:\\Clawbot\\workbuddy\\tripbook\\windows\\TripBook\\TripBook.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.windows.sdk.buildtools\\10.0.22621.756\\microsoft.windows.sdk.buildtools.10.0.22621.756.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.windowsappsdk\\1.5.241001000\\microsoft.windowsappsdk.1.5.241001000.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.21\\microsoft.netcore.app.ref.8.0.21.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.21\\microsoft.windowsdesktop.app.ref.8.0.21.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.21\\microsoft.aspnetcore.app.ref.8.0.21.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.21\\microsoft.netcore.app.host.win-x64.8.0.21.nupkg.sha512",
+    "C:\\Users\\Arno\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.57\\microsoft.windows.sdk.net.ref.10.0.19041.57.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1603",
+      "level": "Warning",
+      "message": "TripBook 依赖于 Microsoft.WindowsAppSDK (>= 1.5.240911003)，但没有找到 Microsoft.WindowsAppSDK 1.5.240911003。已改为解析 Microsoft.WindowsAppSDK 1.5.241001000。",
+      "projectPath": "D:\\Clawbot\\workbuddy\\tripbook\\windows\\TripBook\\TripBook.csproj",
+      "warningLevel": 1,
+      "filePath": "D:\\Clawbot\\workbuddy\\tripbook\\windows\\TripBook\\TripBook.csproj",
+      "libraryId": "Microsoft.WindowsAppSDK",
+      "targetGraphs": [
+        "net8.0-windows10.0.19041"
+      ]
+    },
+    {
+      "code": "NU1101",
+      "level": "Error",
+      "message": "找不到包 Microsoft.WindowsSDK.BuildTools。源 nuget.org 中不存在具有此 ID 的包",
+      "projectPath": "D:\\Clawbot\\workbuddy\\tripbook\\windows\\TripBook\\TripBook.csproj",
+      "filePath": "D:\\Clawbot\\workbuddy\\tripbook\\windows\\TripBook\\TripBook.csproj",
+      "libraryId": "Microsoft.WindowsSDK.BuildTools",
+      "targetGraphs": [
+        "net8.0-windows10.0.19041"
+      ]
+    }
+  ]
+}

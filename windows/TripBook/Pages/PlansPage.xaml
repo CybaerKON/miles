@@ -1,0 +1,26 @@
+<Page
+    x:Class="TripBook.Pages.PlansPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="24" RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,Auto" Grid.Row="0">
+            <TextBlock Text="旅行计划" FontSize="28" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Grid.Column="1" Spacing="8">
+                <Button Content="删除选中" x:Name="DeleteBtn" Click="OnDelete" Visibility="Collapsed" />
+                <Button Content="＋ 新增" Click="OnAdd" />
+            </StackPanel>
+        </Grid>
+        <ListView x:Name="TripList" Grid.Row="1" Margin="0,12,0,0"
+                  SelectionMode="Extended" DoubleTapped="OnOpen">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="12" Padding="4">
+                        <TextBlock Text="{Binding Title}" FontSize="16" Width="220" />
+                        <TextBlock Text="{Binding Range}" Opacity="0.7" Width="200" />
+                        <TextBlock Text="{Binding CostText}" Foreground="#B0452E" FontWeight="SemiBold" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

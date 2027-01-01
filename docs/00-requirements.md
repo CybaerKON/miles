@@ -64,3 +64,8 @@
 ## 变更记录
 
 - 2027-01-01 v1 初版整理。
+- 2027-01-01 v2 决策落定（见 docs/05-decisions-locked.md）：
+  - R23 → ✅ 热力图全做（消费/足迹/强度/密度四指标 × 时间范围切换器：过去一周/一月/一年/全部/指定年/指定月/某计划内），统一聚合层先行。
+  - D1 = Android + Windows 双线并行先行；iOS/macOS 用户提供 Mac，Swift 先行 + GitHub Actions mac CI；鸿蒙最后。
+  - D2 = 用户自带网盘后端（WebDAV/S3/夸克）+ 局域网 P2P，无自建服务器；登录=本地账号档案。
+  - D4 = 应用名候选见 docs/06，codename TripBook。

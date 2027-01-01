@@ -1,0 +1,19 @@
+name: TripBook-iOS
+options:
+  bundleIdPrefix: com.tripbook
+  deploymentTarget:
+    iOS: "17.0"
+packages: {}
+targets:
+  TripBook:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../shared-swift/TripBookKit
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tripbook.app
+        MARKETING_VERSION: 0.1.0
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        SWIFT_VERSION: "5.10"

@@ -1,0 +1,17 @@
+name: TripBook-macOS
+options:
+  bundleIdPrefix: com.tripbook
+  deploymentTarget:
+    macOS: "14.0"
+targets:
+  TripBook:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../shared-swift/TripBookKit
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tripbook.macos
+        MARKETING_VERSION: 0.1.0
+        SWIFT_VERSION: "5.10"
