@@ -28,4 +28,5 @@
 - **M3**：WebDAV 同步 + 局域网 P2P；个人资料/锁屏/灵动岛分期。
 
 ## Git
-全程 Git 管理；编译产物目录已 gitignore（R22）。
+- 远程仓库：https://github.com/CybaerKON/miles （public，main 分支）
+- 全程 Git 管理；编译产物目录已 gitignore（R22）
