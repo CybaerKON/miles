@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -269,7 +270,7 @@ private fun openNotifSettings(ctx: android.content.Context) {
 private fun openPromoSettings(ctx: android.content.Context) {
     val actions = listOf(
         "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS",
-        Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS,
+        "android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS",
     )
     for (action in actions) {
         val ok = runCatching {
