@@ -14,8 +14,29 @@ android {
         applicationId = "com.tripbook.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        // 版本号随 CI 运行号单调递增，保证覆盖安装不会降级
+        versionCode = 1000 + ((System.getenv("RUN_NUMBER") ?: "1").toIntOrNull() ?: 1)
+        versionName = "0.2.1"
+    }
+    signingConfigs {
+        create("stable") {
+            // 永久签名密钥（CI 从 Secrets 解码写入，本地无需提交）
+            val ks = file("miles-release.p12")
+            if (ks.exists()) {
+                storeFile = ks
+                storeType = "PKCS12"
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (file("miles-release.p12").exists()) {
+                signingConfig = signingConfigs.getByName("stable")
+            }
+        }
     }
     buildFeatures { compose = true }
     compileOptions {

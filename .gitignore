@@ -3,3 +3,6 @@ bin/
 .gradle/
 
 dist/
+
+*.p12
+*.jks
