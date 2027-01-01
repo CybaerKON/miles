@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miles 万里 · M1 界面草图</title>
+<style>
+  :root{
+    --primary:#1C6B88; --primary-light:#8ACDE8; --tert:#B0452E; --ok:#2E7D5B;
+    --bg:#F7F5F1; --card:#FFFFFF; --line:#E8E3DA; --ink:#22201C; --ink2:#5A564E; --muted:#8D8878;
+  }
+  *{box-sizing:border-box; margin:0; font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+  body{background:#EBE8E2; color:var(--ink); padding:28px}
+  h1{font-size:22px} .sub{color:var(--ink2); font-size:13px; margin:6px 0 24px; line-height:1.7}
+  .row{display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start}
+  /* 手机壳 */
+  .phone{width:300px; background:#111; border-radius:34px; padding:10px; box-shadow:0 14px 40px rgba(0,0,0,.22); flex:0 0 auto}
+  .screen{background:var(--bg); border-radius:26px; overflow:hidden; height:620px; display:flex; flex-direction:column}
+  .statusbar{display:flex; justify-content:space-between; padding:8px 18px 4px; font-size:11px; color:var(--ink2)}
+  .appbar{display:flex; align-items:center; justify-content:space-between; padding:10px 16px}
+  .appbar .t{font-size:17px; font-weight:700}
+  .appbar .acts{display:flex; gap:6px}
+  .iconbtn{width:30px; height:30px; border-radius:9px; background:#fff; border:1px solid var(--line);
+    display:grid; place-items:center; font-size:14px; color:var(--ink2); cursor:pointer}
+  .content{flex:1; overflow:auto; padding:0 12px 10px}
+  /* 底部导航 */
+  .bottomnav{display:flex; border-top:1px solid var(--line); background:#fff}
+  .bn{flex:1; text-align:center; padding:7px 0 9px; font-size:10.5px; color:var(--muted)}
+  .bn .ic{font-size:17px; display:block}
+  .bn.on{color:var(--primary); font-weight:600}
+  /* 卡片 */
+  .card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px}
+  .tripcover{height:86px; border-radius:10px; display:flex; align-items:flex-end; padding:10px 12px;
+    background:linear-gradient(135deg,#1C6B88,#4A8FA8 55%,#E8D9C3); color:#fff; margin-bottom:10px}
+  .tripcover b{font-size:16px; text-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .meta{font-size:11px; color:var(--muted)}
+  .cost{color:var(--tert); font-weight:700}
+  .ghost{border:1.5px dashed #C9C2B4; border-radius:14px; padding:13px; text-align:center;
+    color:var(--muted); font-size:12.5px; background:transparent}
+  /* 概览 */
+  .ov-row{display:flex; justify-content:space-between; font-size:12px; padding:3px 0; color:var(--ink2)}
+  .ov-row b{color:var(--ink)}
+  .bar{height:7px; border-radius:4px; background:#EFEAE0; margin-top:8px; overflow:hidden; display:flex}
+  .bar i{height:100%}
+  /* 日期 chips */
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:2px 0 8px}
+  .chip{flex:0 0 auto; padding:6px 11px; border-radius:18px; background:#fff; border:1px solid var(--line);
+    font-size:11.5px; color:var(--ink2); cursor:pointer; white-space:nowrap}
+  .chip.today{background:var(--primary); color:#fff; border-color:var(--primary); font-weight:600}
+  .chip.hasdot::after{content:""; display:inline-block; width:4px; height:4px; border-radius:50%;
+    background:var(--tert); margin-left:5px; vertical-align:2px}
+  /* 日历 */
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:3px; font-size:10.5px; text-align:center}
+  .cal .h{color:var(--muted); font-size:9.5px}
+  .cal .d{padding:5px 0; border-radius:8px; color:var(--ink2)}
+  .cal .d.act{background:#E3EEF3; color:var(--primary); font-weight:600}
+  .cal .d.today{outline:1.6px solid var(--primary); color:var(--primary); font-weight:700}
+  /* 时间轴 */
+  .nowcard{border-left:3.5px solid var(--tert); background:#fff; border-radius:12px; padding:9px 12px; margin-bottom:10px}
+  .nowcard .lab{font-size:9.5px; color:var(--muted); letter-spacing:.5px}
+  .nowcard .cur{font-size:13px; margin-top:2px}
+  .badge{display:inline-block; font-size:9px; padding:1px 7px; border-radius:6px; color:#fff; margin-right:6px}
+  .bg-now{background:var(--tert)} .bg-next{background:#1c6b88}
+  .tl{list-style:none; padding:0}
+  .tl li{display:flex; gap:8px; padding:7px 2px; border-bottom:1px dashed #EAE5DB; font-size:12px; align-items:baseline}
+  .tl .tm{color:var(--muted); font-size:10.5px; flex:0 0 36px}
+  .tl .w{flex:1} .tl .c{color:var(--tert); font-weight:600; font-size:11.5px; flex:0 0 auto}
+  .tl .ops{font-size:11px; color:var(--muted); flex:0 0 auto}
+  .kindico{font-size:12px}
+  /* 热力图 */
+  .metricrow,.rangerow{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px}
+  .heatmap{height:210px; border-radius:12px; position:relative; overflow:hidden;
+    background:linear-gradient(180deg,#DCE9EF,#EFEAE0)}
+  .heat{position:absolute; border-radius:50%; filter:blur(2px); opacity:.75}
+  .mapdot{position:absolute; font-size:10px; color:var(--ink2)}
+  .legend{position:absolute; right:8px; bottom:8px; background:rgba(255,255,255,.85); border-radius:8px;
+    padding:4px 8px; font-size:9px; color:var(--ink2)}
+  /* 我的 */
+  .avatar{width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#1C6B88,#4A8FA8);
+    color:#fff; display:grid; place-items:center; font-size:17px; font-weight:700}
+  .sect{font-size:11px; color:var(--muted); margin:10px 2px 5px}
+  .rowitem{display:flex; justify-content:space-between; padding:9px 2px; font-size:12.5px; border-bottom:1px dashed #EAE5DB}
+  .rowitem .r{color:var(--muted); font-size:11px}
+  .switch{width:30px; height:17px; border-radius:9px; background:#CFC9BD; position:relative}
+  .switch.on{background:var(--primary)}
+  .switch::after{content:""; position:absolute; width:13px; height:13px; border-radius:50%; background:#fff; top:2px; left:2px}
+  .switch.on::after{left:15px}
+  /* 桌面端 */
+  .desktop{flex:1 1 620px; min-width:560px; background:#111; border-radius:16px; padding:10px; box-shadow:0 14px 40px rgba(0,0,0,.22)}
+  .dtitle{display:flex; gap:5px; padding:2px 6px 8px}
+  .dtitle i{width:11px; height:11px; border-radius:50%}
+  .dwin{background:var(--bg); border-radius:10px; height:600px; display:flex; overflow:hidden}
+  .dnav{width:170px; background:#fff; border-right:1px solid var(--line); padding:14px 10px}
+  .dnav .logo{font-weight:800; font-size:15px; margin-bottom:16px; color:var(--primary)}
+  .dnav .ni{display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:9px; font-size:13px; color:var(--ink2); cursor:pointer}
+  .dnav .ni.on{background:#E3EEF3; color:var(--primary); font-weight:600}
+  .dmain{flex:1; padding:20px 24px; overflow:auto}
+  .dtable{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px}
+  .dtable th{text-align:left; color:var(--muted); font-size:11.5px; font-weight:500; padding:8px 10px; border-bottom:1px solid var(--line)}
+  .dtable td{padding:11px 10px; border-bottom:1px solid #EFEAE0}
+  .btn{border:1px solid var(--line); background:#fff; border-radius:9px; padding:7px 14px; font-size:12.5px; cursor:pointer; color:var(--ink2)}
+  .btn.pri{background:var(--primary); color:#fff; border-color:var(--primary); font-weight:600}
+  .note{font-size:12px; color:var(--ink2); max-width:860px; margin-top:26px; line-height:1.8;
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px}
+  .note b{color:var(--primary)}
+</style>
+</head>
+<body>
+<h1>Miles 万里 · M1 界面草图</h1>
+<div class="sub">统一设计语言（各端原生组件实现同一布局）· 手机端 4 屏 + Windows 桌面端 1 屏 · 点日期条/分类条可切换看效果</div>
+
+<div class="row">
+  <!-- ① 计划列表 -->
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>12:49</span><span>📶 88%</span></div>
+    <div class="appbar"><span class="t">旅行计划</span>
+      <div class="acts"><div class="iconbtn">🗑</div><div class="iconbtn">＋</div></div></div>
+    <div class="content">
+      <div class="card" style="padding:8px">
+        <div class="tripcover"><b>丽江 8 日 ❄️</b></div>
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <div><div style="font-size:10.5px" class="meta">2026/12/15 – 12/22 · 8 天 22 条目</div>
+            <div style="font-size:10px" class="meta">已完结 · 可导入 .tripbook 分享</div></div>
+          <div class="cost">¥4,403</div>
+        </div>
+      </div>
+      <div class="card" style="padding:8px">
+        <div class="tripcover" style="background:linear-gradient(135deg,#4A6359,#7FA08F 55%,#F0E3CC)"><b>下一次去哪？</b></div>
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <div class="meta">新建旅行计划</div><div class="cost" style="color:var(--muted)">—</div>
+        </div>
+      </div>
+      <div class="ghost">长按卡片进入批量删除 · 右上角 ＋ 新建</div>
+    </div>
+    <div class="bottomnav">
+      <div class="bn on"><span class="ic">🧳</span>旅行计划</div>
+      <div class="bn"><span class="ic">🔥</span>热力图</div>
+      <div class="bn"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ② 计划详情（概览+日历） -->
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>12:49</span><span>📶 88%</span></div>
+    <div class="appbar"><span class="t">丽江 8 日</span><div class="acts"><div class="iconbtn">↗</div></div></div>
+    <div class="content">
+      <div class="card">
+        <div style="font-size:12px; color:var(--ink2); margin-bottom:4px">概览 · 预算自动加和</div>
+        <div class="ov-row"><span>🚌 交通</span><b>¥1,096</b></div>
+        <div class="ov-row"><span>🏔 游玩（门票/索道）</span><b>¥320</b></div>
+        <div class="ov-row"><span>🍜 吃喝</span><b>¥795</b></div>
+        <div class="ov-row"><span>📦 其他</span><b>¥92</b></div>
+        <div class="ov-row"><span>🏨 住宿</span><b>¥2,100</b></div>
+        <div style="height:1px; background:var(--line); margin:6px 0"></div>
+        <div class="ov-row" style="font-size:13px"><span style="color:var(--ink); font-weight:700">总预算</span>
+          <b class="cost" style="font-size:15px">¥4,403</b></div>
+        <div class="bar"><i style="width:25%; background:#1C6B88"></i><i style="width:7%; background:#B0452E"></i>
+          <i style="width:18%; background:#2E7D5B"></i><i style="width:2%; background:#8D8878"></i><i style="width:48%; background:#D9B96C"></i></div>
+        <div class="meta" style="margin-top:4px">行程 12/15 – 12/22 · 累计步行 ~18 万步（移动端计步）</div>
+      </div>
+      <div class="chips" id="days"></div>
+      <div class="card">
+        <div style="font-size:12px; color:var(--ink2); margin-bottom:6px">2026 年 12 月 · 有日程的日期高亮</div>
+        <div class="cal" id="cal"></div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="bn on"><span class="ic">🧳</span>旅行计划</div>
+      <div class="bn"><span class="ic">🔥</span>热力图</div>
+      <div class="bn"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ③ 当天页 -->
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>14:50</span><span>📶 88%</span></div>
+    <div class="appbar"><span class="t">12/16 · 周三 <span style="font-size:11px;color:var(--muted)">D2</span></span>
+      <div class="acts"><div class="iconbtn">＋</div></div></div>
+    <div class="content">
+      <div class="nowcard">
+        <div class="lab">今日摘要（小） · 2 条目 · 当天合计 ¥93</div>
+        <div style="font-size:11.5px; margin-top:3px">
+          <span class="badge bg-now">现在</span>入住华朗 · 领通行证
+          <span style="color:var(--muted); font-size:10.5px">　→ <b style="color:#1C6B88">接下来 18:00 分会彩排</b></span>
+        </div>
+      </div>
+      <ul class="tl" id="dayitems"></ul>
+      <div class="ghost">＋ 添加条目（交通/游玩/吃喝/其他） · 每条可 ✏️ 编辑 🗑 删除</div>
+    </div>
+    <div class="bottomnav">
+      <div class="bn on"><span class="ic">🧳</span>旅行计划</div>
+      <div class="bn"><span class="ic">🔥</span>热力图</div>
+      <div class="bn"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ④ 热力图 -->
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>12:49</span><span>📶 88%</span></div>
+    <div class="appbar"><span class="t">热力图</span></div>
+    <div class="content">
+      <div class="metricrow">
+        <span class="chip" style="background:#1C6B88;color:#fff;border-color:#1C6B88">💰 消费</span>
+        <span class="chip">📍 足迹</span><span class="chip">🔥 强度</span><span class="chip">📝 记录</span>
+      </div>
+      <div class="rangerow">
+        <span class="chip">本周</span><span class="chip">本月</span><span class="chip">今年</span>
+        <span class="chip" style="background:#1C6B88;color:#fff;border-color:#1C6B88">全部</span>
+        <span class="chip">选年</span><span class="chip">选月</span><span class="chip">某计划</span>
+      </div>
+      <div class="heatmap">
+        <div class="heat" style="width:120px;height:120px;left:24%;top:30%;background:radial-gradient(circle,#B0452E88,transparent 70%)"></div>
+        <div class="heat" style="width:86px;height:86px;left:56%;top:18%;background:radial-gradient(circle,#1C6B8899,transparent 70%)"></div>
+        <div class="heat" style="width:64px;height:64px;left:66%;top:52%;background:radial-gradient(circle,#D9B96C99,transparent 70%)"></div>
+        <div class="mapdot" style="left:32%;top:44%">丽江 ¥2,431</div>
+        <div class="mapdot" style="left:60%;top:30%">郑州 ¥96</div>
+        <div class="mapdot" style="left:70%;top:60%">兰州 ¥215</div>
+        <div class="legend">消费热度 · 全部时间</div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div style="font-size:11px; color:var(--muted)">点「足迹」切到点亮城市视图；点「强度」切到月历深浅视图——同一个聚合层，切换即渲染</div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="bn"><span class="ic">🧳</span>旅行计划</div>
+      <div class="bn on"><span class="ic">🔥</span>热力图</div>
+      <div class="bn"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ⑤ 我的 -->
+  <div class="phone"><div class="screen">
+    <div class="statusbar"><span>12:49</span><span>📶 88%</span></div>
+    <div class="appbar"><span class="t">我的</span></div>
+    <div class="content">
+      <div class="card" style="display:flex; gap:12px; align-items:center">
+        <div class="avatar">A</div>
+        <div><div style="font-weight:700; font-size:14px">Arno</div>
+          <div class="meta">账号 ID：a3f9…c21（多端填同一 ID 即配对）</div>
+          <div class="meta">同步：<b style="color:var(--primary)">坚果云 WebDAV 已连接 ✓</b></div></div>
+      </div>
+      <div class="sect">数据</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="rowitem"><span>📥 导入旅行计划（.tripbook）</span><span class="r">整本 / 单日程</span></div>
+        <div class="rowitem"><span>📤 导出旅行计划</span><span class="r">整本 / 单日程</span></div>
+        <div class="rowitem"><span>🔗 同步后端</span><span class="r">WebDAV · S3 · 夸克 · 局域网</span></div>
+      </div>
+      <div class="sect">个人资料</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="rowitem"><span>姓名 · 年龄 · 身高 · 体重</span><span class="r">已填 4/4</span></div>
+        <div class="rowitem"><span>⚠️ 药物过敏史</span><span class="r">青霉素</span></div>
+        <div class="rowitem"><span>🆘 紧急联系人</span><span class="r">家人电话 ×2</span></div>
+        <div class="rowitem"><span>📱 常驻锁屏紧急信息</span><span class="switch on"></span></div>
+      </div>
+      <div class="sect">设置</div>
+      <div class="card" style="padding:4px 14px">
+        <div class="rowitem"><span>🔔 通知总开关</span><span class="switch on"></span></div>
+        <div class="rowitem"><span>🏝 推送当前条目到灵动岛/实况窗</span><span class="switch"></span></div>
+        <div class="rowitem"><span>ℹ️ 关于 Miles（作者 · GitHub）</span><span class="r">v0.1.0</span></div>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <div class="bn"><span class="ic">🧳</span>旅行计划</div>
+      <div class="bn"><span class="ic">🔥</span>热力图</div>
+      <div class="bn on"><span class="ic">👤</span>我的</div>
+    </div>
+  </div></div>
+
+  <!-- 桌面端 -->
+  <div class="desktop">
+    <div class="dtitle"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+    <div class="dwin">
+      <div class="dnav">
+        <div class="logo">Miles 万里</div>
+        <div class="ni on">🧳 旅行计划</div>
+        <div class="ni">🔥 热力图</div>
+        <div class="ni">👤 我的</div>
+        <div style="margin-top:auto; font-size:10px; color:var(--muted)">v0.1.0 · 同步已连接 ✓</div>
+      </div>
+      <div class="dmain">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <div style="font-size:22px; font-weight:700">旅行计划</div>
+          <div style="display:flex; gap:8px"><button class="btn">🗑 删除选中</button><button class="btn pri">＋ 新增计划</button></div>
+        </div>
+        <table class="dtable">
+          <tr><th>计划</th><th>日期</th><th>天数</th><th>条目</th><th style="text-align:right">总预算（自动加和）</th></tr>
+          <tr><td><b>丽江 8 日</b> ❄️</td><td>2026/12/15 – 12/22</td><td>8</td><td>22</td><td style="text-align:right; color:var(--tert); font-weight:700">¥4,403</td></tr>
+          <tr style="color:var(--muted)"><td>＋ 新建旅行计划…</td><td>—</td><td>—</td><td>—</td><td style="text-align:right">—</td></tr>
+        </table>
+        <div class="note" style="margin:18px 0 0">
+          <b>同一数据，桌面原生渲染</b>——WinUI 3 导航视图 + 表格列表；手机端是 Compose/SwiftUI 卡片流。
+          数据格式一致（.tripbook），同步/导入导出后两端所见即所得。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>这版草图对应的需求点</b>：① 底部 3 Tab（计划/热力图/我的）②计划列表右上角 ＋ 新增、🗑 批量删除 ③详情页 = 概览（分类预算自动加和+彩色占比条）+ 横排逐日条 + 迷你日历（有日程的日期高亮+今天描边）④当天页 = 顶部小摘要 + ⏱ 正在进行/接下来（点击跳条目）⑤条目 = 时间·地点·分类·金额·备注，自动排序 ⑥热力图 = 指标×时间范围双切换 + 地图热度 ⑦我的 = 本地账号/同步后端/导入导出/个人资料（过敏史+锁屏紧急信息）/设置（通知+灵动岛）。
+  <br><b>想改哪里直接说</b>：配色、卡片密度、概览信息项、日历样式、热力图配色等都可以调；确认后我按这版视觉标准写进 design tokens 并实现进两端真机版。
+</div>
+
+<script>
+// 迷你日历（2026-12）
+const cal = document.getElementById('cal');
+const heads = ['一','二','三','四','五','六','日'];
+cal.innerHTML = heads.map(h=>`<div class="h">${h}</div>`).join('');
+for(let i=0;i<31;i++){
+  const day = i+1, act = day>=15 && day<=22;
+  const cls = 'd' + (act?' act':'') + (day===16?' today':'');
+  cal.innerHTML += `<div class="${cls}">${day}</div>`;
+}
+// 逐日 chips + 当天条目（可切换）
+const daysData = {
+  'D1 12/15':[['06:50','🚌 包头→郑州 G54927（联程第一段）','0','move'],
+              ['11:30','🚌 郑州→丽江 JD5648 · 14:25 落地','0','move'],
+              ['15:45','🏨 入住云雪庭 · 试住','61','stay'],
+              ['16:40','🏔 黑龙潭 · 晚霞雪山倒影 + 交古维费','50','spot'],
+              ['19:30','🍜 大研古城北门晚餐','60','eat']],
+  'D2 12/16':[['08:30','🍜 云雪庭早餐','15','eat'],
+              ['11:51','🏨 到华朗报到 · 领通行证','28','stay'],
+              ['17:00','🚌 打车去会展中心','20','move'],
+              ['18:00','🎤 分会彩排（你的场次）· 主办方包晚餐','0','hard'],
+              ['21:15','🌙 束河古镇夜游 + 仁里路夜宵','40','spot']],
+  'D3 12/17':[['09:45','🎤 展位开放 · 周年庆签到','20','hard'],
+              ['13:30','📋 全部议程','0','hard'],
+              ['18:30','🍷 主会 · 晚宴','50','eat'],
+              ['21:45','🌙 大研古城夜景','15','spot']],
+  'D4 12/18':[['06:40','📦 忠义市场买氧气/零食','30','misc'],
+              ['07:00','🚌 101 路雪山专线（¥15/人）','30','move'],
+              ['09:00','🏔 冰川公园大索道（票已购！勿迟到）','140','spot'],
+              ['13:00','🏔 蓝月谷步行串联','20','spot']],
+  'D5 12/19':[['09:00','☕ 睡到自然醒','15','eat'],
+              ['09:45','🏞 白沙壁画 + 古镇','30','spot'],
+              ['13:30','🏘 玉湖村 · 玉柱擎天（凭证免）','35','spot']],
+  'D6 12/20':[['13:30','🌊 拉市海湿地观鸟（凭证免）','30','spot'],
+              ['17:10','🛍 忠义市场伴手礼','80','misc'],
+              ['19:20','🏮 木府夜游（凭证免）','0','spot']],
+  'D7 12/21':[['09:00','🛌 休整日（感冒恢复）','0','stay'],
+              ['20:30','🧳 收拾行李早睡','0','stay']],
+  'D8 12/22':[['08:30','✈️ 丽江→兰州 DR5321','590','move'],
+              ['20:20','🚆 V312 兰州→包头 硬卧','215','move']],
+};
+const daysEl = document.getElementById('days');
+const itemsEl = document.getElementById('dayitems');
+const keys = Object.keys(daysData);
+function renderDay(k){
+  daysEl.innerHTML = keys.map(x=>`<span class="chip${x===k?' today':''}${daysData[x].length?' hasdot':''}" onclick="renderDay('${x}')">${x}</span>`).join('');
+  itemsEl.innerHTML = daysData[k].map(([t,w,c,kind])=>{
+    const ico = {move:'🚌',spot:'🏔',eat:'🍜',stay:'🏨',misc:'📦',hard:'⏰'}[kind]||'•';
+    return `<li><span class="tm">${t}</span><span class="w"><span class="kindico">${ico}</span> ${w}</span>
+      ${c>0?`<span class="c">¥${c}</span>`:''}<span class="ops">✏️ 🗑</span></li>`;
+  }).join('');
+}
+renderDay('D2 12/16');
+// 热力图指标/范围切换演示
+document.querySelectorAll('.metricrow .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.metricrow .chip').forEach(x=>x.style.cssText='');
+  c.style.cssText='background:#1C6B88;color:#fff;border-color:#1C6B88';
+});
+document.querySelectorAll('.rangerow .chip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.rangerow .chip').forEach(x=>x.style.cssText='');
+  c.style.cssText='background:#1C6B88;color:#fff;border-color:#1C6B88';
+});
+</script>
+</body>
+</html>

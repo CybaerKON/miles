@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miles 万里 · M1 界面草图 v2</title>
+<style>
+  :root{
+    --pri:#0B6B8A; --pri-t:#E1EFF4; --tert:#A63D2A; --ok:#31705A;
+    --bg:#FAFAF8; --sur:#FFFFFF; --sur2:#F1F0EC; --line:#E4E2DC; --ink:#1C1B18; --ink2:#57544D; --mut:#8A867C;
+  }
+  *{box-sizing:border-box;margin:0;font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+  body{background:#E9E8E4;color:var(--ink);padding:26px}
+  h1{font-size:20px;font-weight:700}
+  .sub{color:var(--ink2);font-size:12.5px;margin:5px 0 20px;line-height:1.7;max-width:1200px}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .ic{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;
+      stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .ic.s{width:14px;height:14px}
+  /* 手机 */
+  .phone{width:295px;background:#151515;border-radius:30px;padding:9px;box-shadow:0 12px 34px rgba(0,0,0,.25);flex:0 0 auto}
+  .screen{background:var(--bg);border-radius:23px;overflow:hidden;height:632px;display:flex;flex-direction:column}
+  .sbar{display:flex;justify-content:space-between;padding:7px 16px 3px;font-size:10.5px;color:var(--ink2)}
+  .abar{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px;border-bottom:1px solid var(--line)}
+  .abar .t{font-size:16px;font-weight:600;flex:1}
+  .abar .back{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+  .fabi{width:32px;height:32px;border-radius:50%;background:var(--pri-t);color:var(--pri);
+        display:grid;place-items:center;cursor:pointer;border:0}
+  .content{flex:1;overflow:auto;padding:10px 12px}
+  .bnav{display:flex;border-top:1px solid var(--line);background:var(--sur)}
+  .bn{flex:1;text-align:center;padding:6px 0 8px;font-size:10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bn.on{color:var(--pri);font-weight:600}
+  /* 卡片与列表行：M3 形态——tonal surface、12px 圆角、弱阴影 */
+  .card{background:var(--sur);border-radius:12px;padding:12px 14px;margin-bottom:9px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .rowline{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--sur2)}
+  .rowline:last-child{border-bottom:0}
+  .rowline .tx{flex:1;min-width:0}
+  .rowline .tx b{font-size:13px;font-weight:500;display:block}
+  .rowline .tx span{font-size:11px;color:var(--mut)}
+  .rowline .r{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:5px}
+  .sect{font-size:11px;color:var(--mut);margin:12px 4px 5px;font-weight:500;letter-spacing:.3px}
+  .cost{color:var(--tert);font-weight:600;font-variant-numeric:tabular-nums}
+  /* 封面 */
+  .cover{border-radius:10px;overflow:hidden;position:relative;margin-bottom:10px}
+  .cover .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 8px;color:#fff;font-weight:600;font-size:15px;
+    background:linear-gradient(transparent,rgba(20,20,20,.55))}
+  /* 时间轴条目 */
+  .ent{background:var(--sur);border-radius:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}
+  .ent-h{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer}
+  .ent-h .tm{font-size:11px;color:var(--mut);flex:0 0 34px;font-variant-numeric:tabular-nums}
+  .ent-h .ic2{width:26px;height:26px;border-radius:8px;background:var(--sur2);display:grid;place-items:center;color:var(--ink2)}
+  .ent-h .w{flex:1;font-size:12.8px}
+  .ent-h .c{font-size:12px}
+  .ent-b{padding:0 12px 10px 45px;font-size:12px;color:var(--ink2);line-height:1.65}
+  .ent-b .nb-t{margin:5px 0}
+  .photos{display:flex;gap:6px;margin:7px 0}
+  .ph{width:76px;height:54px;border-radius:8px;overflow:hidden;border:1px solid var(--line);flex:0 0 auto}
+  .ph svg{width:100%;height:100%;display:block}
+  .coord{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:5px 10px;border-radius:9px;
+    background:var(--pri-t);color:var(--pri);font-size:11px;font-weight:500}
+  .ghost{border:1.4px dashed #C9C5BA;border-radius:12px;padding:10px;text-align:center;color:var(--mut);font-size:12px}
+  .divider{height:1px;background:var(--line);margin:8px 0}
+  .ovrow{display:flex;align-items:center;gap:9px;font-size:12.3px;padding:4.5px 0}
+  .ovrow .n{flex:1;color:var(--ink2)}
+  .ovrow b{font-variant-numeric:tabular-nums}
+  .ovrow .ic{color:var(--ink2)}
+  /* 日历/chips 同 v1 略收紧 */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 9px}
+  .chip{flex:0 0 auto;padding:5px 10px;border-radius:16px;background:var(--sur);border:1px solid var(--line);
+    font-size:11px;color:var(--ink2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .chip.today{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:10.3px;text-align:center}
+  .cal .h{color:var(--mut);font-size:9px}
+  .cal .d{padding:4.5px 0;border-radius:7px;color:var(--ink2)}
+  .cal .d.act{background:var(--pri-t);color:var(--pri);font-weight:600}
+  .cal .d.today{outline:1.5px solid var(--pri);color:var(--pri);font-weight:700}
+  /* 热力图 */
+  .hm{height:225px;border-radius:12px;position:relative;overflow:hidden;background:#DDE7EA}
+  .heat{position:absolute;border-radius:50%;filter:blur(3px)}
+  .mdot{position:absolute;font-size:10px;color:var(--ink2);background:rgba(255,255,255,.85);padding:1px 6px;border-radius:5px}
+  /* 开关 */
+  .sw{width:32px;height:18px;border-radius:9px;background:#CBC8BE;position:relative;flex:0 0 auto}
+  .sw.on{background:var(--pri)}
+  .sw::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 .5px 2px rgba(0,0,0,.3)}
+  .sw.on::after{left:16px}
+  .grp{font-size:11px;color:var(--mut);margin:10px 4px 4px}
+  /* 桌面 */
+  .desktop{flex:1 1 640px;min-width:600px;background:#2B2B2B;border-radius:14px;padding:9px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+  .dwin{background:#F3F3F3;border-radius:8px;height:610px;display:flex;overflow:hidden}
+  .dnav{width:168px;background:#F9F9F9;border-right:1px solid #E2E1DD;padding:12px 8px;display:flex;flex-direction:column}
+  .dnav .logo{font-weight:700;font-size:13.5px;padding:0 10px 14px;color:var(--ink)}
+  .dni{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:7px;font-size:12.8px;color:var(--ink2);cursor:pointer}
+  .dni.on{background:#E8EDEF;color:var(--pri);font-weight:600}
+  .dmain{flex:1;padding:18px 22px;overflow:auto}
+  .dtable{width:100%;border-collapse:collapse;font-size:12.6px;margin-top:10px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .dtable th{text-align:left;color:var(--mut);font-size:11px;font-weight:500;padding:9px 12px;border-bottom:1px solid var(--line);background:#FBFBFA}
+  .dtable td{padding:10px 12px;border-bottom:1px solid #F0EEE9}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 13px;font-size:12px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:6px}
+  .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .note{font-size:12px;color:var(--ink2);max-width:1250px;margin-top:22px;line-height:1.8;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 17px}
+  .note b{color:var(--pri)}
+</style>
+</head>
+<body>
+<!-- 自绘线性图标（1.7px stroke，几何手绘，风格同 Lucide——ISC 类宽松许可；正式版 Android 用 Material Symbols / Windows 用 Fluent 图形） -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12.5" rx="2"/><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M8.5 11v6M15.5 11v6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v13l6-2 6 2 6-2V6l-6 2-6-2zM9 4v13M15 6v13"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.8-5 7-5s6.2 1.6 7 5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l.8-3.2L15.5 6l2.5 2.5L7.2 19.2 4 20zM13.2 8.3l2.5 2.5"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="12.5" rx="2"/><path d="M4 10.5h16M8 17v2.5M16 17v2.5M7.5 13.8h.01M16.5 13.8h.01"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="M3 18l5.5-9 3.5 5.5L14.5 11l6.5 7H3z"/><circle cx="17.5" cy="5.5" r="1.7"/></symbol>
+<symbol id="i-bowl" viewBox="0 0 24 24"><path d="M4 12h16a8 8 0 0 1-16 0zM8.5 4v3M12 4v3.5M15.5 4v3"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12L4 7.5M12 12v9"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3.5 18.5v-8M3.5 14.5h17V18.5M3.5 11.5h17M7 11.5a1.8 1.8 0 1 0-.01 0M10.5 14.5v-2.8h5.5a4.5 4.5 0 0 1 4.5 2.8"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 4.8 1.8 6 1.8 6H4.2S6 14.3 6 9.5zM10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 20h14"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 3.5l6.5 16-6.5-3.6-6.5 3.6L12 3.5z"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8.5h3L9.3 6h5.4l1.8 2.5h3v11h-15v-11z"/><circle cx="12" cy="13.5" r="3"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19v-9M9.3 19V5M14.6 19v-7M20 19v-11"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 8.5l3 4 3-4M12 12.5V17M9.5 13.5h5M9.5 15.5h5"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18a4.5 4.5 0 0 1-.3-9 6 6 0 0 1 11.6 1.7A3.6 3.6 0 0 1 18 18H7.5z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-2.5zM12 8v4M12 15.2v.4"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><rect x="5.5" y="9" width="13" height="6" rx="3"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 2.4 14.6 0 17M12 3.5c-2.4 2.4-2.4 14.6 0 17"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4.5 16l4.5-4 3.5 3 3-2.5 4 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<!-- 手绘风景（封面/照片占位，正式版为用户真实照片） -->
+<symbol id="art-dusk" viewBox="0 0 200 130">
+  <rect width="200" height="130" fill="#D9E4EA"/>
+  <circle cx="152" cy="42" r="14" fill="#F0E3CB"/>
+  <path d="M0 96 40 58l26 24 30-40 44 52 18-18 42 34v20H0z" fill="#8FA8B4"/>
+  <path d="M0 106 34 76l30 26 36-32 40 34 60-20v46H0z" fill="#55707F"/>
+  <path d="M64 62l8-10 7 8-7 6z" fill="#fff" opacity=".85"/>
+  <rect y="118" width="200" height="12" fill="#3E5560"/>
+</symbol>
+<symbol id="art-day" viewBox="0 0 200 130">
+  <rect width="200" height="130" fill="#CFE3EE"/>
+  <circle cx="48" cy="36" r="13" fill="#F6EED7"/>
+  <path d="M0 92 46 52l28 24 34-44 46 58 20-16 46 36v20H0z" fill="#9DB6A8"/>
+  <path d="M0 104 40 78l34 22 34-28 44 30 48-18v42H0z" fill="#5E7D6D"/>
+  <rect y="118" width="200" height="12" fill="#44584C"/>
+</symbol>
+<symbol id="art-lake" viewBox="0 0 200 130">
+  <rect width="200" height="130" fill="#D7E6DD"/>
+  <path d="M0 70 36 38l30 22 40-34 44 44 50-24v24H0z" fill="#7FA0A8"/>
+  <rect y="70" width="200" height="60" fill="#A9C6BC"/>
+  <path d="M20 82h56M90 92h70M40 102h48M120 106h58" stroke="#E9F2EE" stroke-width="3" opacity=".7"/>
+</symbol>
+</defs>
+</svg>
+
+<h1>Miles 万里 · M1 界面草图 v2</h1>
+<div class="sub">视觉基线对齐真实原生组件（Android = Material 3；Windows = Fluent；iOS/macOS = Human Interface），参考开源项目 AdventureLog-Client 等。图标全部为自绘 1.7px 线稿（无 emoji）；草图中的照片为手绘风景占位，正式版显示用户照片。点日期条/条目可切换。</div>
+
+<div class="row">
+  <!-- ① 计划列表 -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>12:52</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="t">旅行计划</span>
+      <button class="fabi"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+    <div class="content">
+      <div class="card" style="padding:8px">
+        <div class="cover"><svg style="width:100%;height:104px;display:block"><use href="#art-dusk"/></svg>
+          <div class="cap">丽江 8 日</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div><div class="meta" style="font-size:11px;color:var(--mut)">2026/12/15 – 12/22 · 8 天 · 22 条目</div>
+            <div style="font-size:10.5px;color:var(--ok);display:flex;align-items:center;gap:4px;margin-top:2px">
+              <svg class="ic s" style="color:var(--ok)"><use href="#i-check"/></svg>已完结 · 可导出分享</div></div>
+          <div class="cost" style="font-size:15px">¥4,403</div>
+        </div>
+      </div>
+      <div class="rowline"><svg class="ic" style="color:var(--mut)"><use href="#i-plus"/></svg>
+        <div class="tx"><b>新建旅行计划</b><span>起止日期 · 封面可选</span></div></div>
+      <div class="sect">长按列表项进入批量删除</div>
+    </div>
+    <div class="bnav">
+      <div class="bn on"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ② 详情：概览 + 日历 -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>12:52</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="back"><svg class="ic"><use href="#i-chev-l"/></svg></span>
+      <span class="t">丽江 8 日</span>
+      <button class="fabi"><svg class="ic"><use href="#i-export"/></svg></button></div>
+    <div class="content">
+      <div class="card">
+        <div style="font-size:11px;color:var(--mut);margin-bottom:6px">概览 · 预算自动加和，随条目实时变化</div>
+        <div class="ovrow"><svg class="ic"><use href="#i-bus"/></svg><span class="n">交通</span><b>¥1,096</b></div>
+        <div class="ovrow"><svg class="ic"><use href="#i-mountain"/></svg><span class="n">游玩</span><b>¥320</b></div>
+        <div class="ovrow"><svg class="ic"><use href="#i-bowl"/></svg><span class="n">吃喝</span><b>¥795</b></div>
+        <div class="ovrow"><svg class="ic"><use href="#i-box"/></svg><span class="n">其他</span><b>¥92</b></div>
+        <div class="ovrow"><svg class="ic"><use href="#i-bed"/></svg><span class="n">住宿</span><b>¥2,100</b></div>
+        <div class="divider"></div>
+        <div class="ovrow" style="font-size:13.5px"><span style="font-weight:700;color:var(--ink)">总预算</span>
+          <b class="cost" style="font-size:16px">¥4,403</b></div>
+        <div class="meta" style="font-size:10.5px;color:var(--mut);margin-top:5px">8 天 · 22 条目 · 照片 34 张 · 里程约 2,431 km（按坐标估算）</div>
+      </div>
+      <div class="sect">逐日</div>
+      <div class="chips" id="days"></div>
+      <div class="card">
+        <div style="font-size:11.5px;color:var(--ink2);margin-bottom:6px">2026 年 12 月</div>
+        <div class="cal" id="cal"></div>
+        <div style="display:flex;gap:14px;margin-top:7px;font-size:10px;color:var(--mut)">
+          <span><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--pri-t);vertical-align:baseline"></i> 有日程</span>
+          <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;outline:1.4px solid var(--pri)"></i> 今天</span>
+        </div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn on"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ③ 当天页：图文混排备注 -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>14:50</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="back"><svg class="ic"><use href="#i-chev-l"/></svg></span>
+      <span class="t" style="font-size:15px">12/16 周三 · D2</span>
+      <button class="fabi"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+    <div class="content">
+      <div class="card" style="padding:9px 12px">
+        <div style="font-size:10px;color:var(--mut);letter-spacing:.4px">今天 · 5 条目 · 合计 ¥93</div>
+        <div style="font-size:12px;margin-top:3px">
+          <span style="font-size:9px;background:var(--tert);color:#fff;border-radius:5px;padding:1px 6px;margin-right:6px">正在进行</span>
+          入住复华丽朗 · 领通行证
+        </div>
+        <div style="font-size:11px;color:var(--pri);margin-top:2px">接下来 17:00 打车去会展中心 · 18:00 分会彩排</div>
+      </div>
+      <div id="d2items"></div>
+      <div class="ghost">＋ 添加条目</div>
+    </div>
+    <div class="bnav">
+      <div class="bn on"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ④ 热力图 -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>12:52</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="t">热力图</span></div>
+    <div class="content">
+      <div class="chips">
+        <span class="chip today"><svg class="ic s"><use href="#i-coin"/></svg>消费</span>
+        <span class="chip"><svg class="ic s"><use href="#i-map"/></svg>足迹</span>
+        <span class="chip"><svg class="ic s"><use href="#i-chart"/></svg>强度</span>
+        <span class="chip"><svg class="ic s"><use href="#i-camera"/></svg>记录</span>
+      </div>
+      <div class="chips">
+        <span class="chip">本周</span><span class="chip">本月</span><span class="chip">今年</span>
+        <span class="chip today">全部</span><span class="chip">选年</span><span class="chip">选月</span><span class="chip">某计划</span>
+      </div>
+      <div class="hm">
+        <div class="heat" style="width:130px;height:130px;left:22%;top:26%;background:radial-gradient(circle,rgba(166,61,42,.5),transparent 70%)"></div>
+        <div class="heat" style="width:90px;height:90px;left:57%;top:16%;background:radial-gradient(circle,rgba(11,107,138,.45),transparent 70%)"></div>
+        <div class="heat" style="width:66px;height:66px;left:64%;top:54%;background:radial-gradient(circle,rgba(180,150,60,.4),transparent 70%)"></div>
+        <div class="mdot" style="left:30%;top:46%">丽江 · ¥2,431</div>
+        <div class="mdot" style="left:59%;top:28%">郑州 · ¥96</div>
+        <div class="mdot" style="left:68%;top:62%">兰州 · ¥215</div>
+        <div class="mdot" style="left:14%;top:76%">包头 · ¥50</div>
+      </div>
+      <div class="card" style="margin-top:9px;padding:10px 12px">
+        <div style="font-size:11.5px;color:var(--ink2)">切换指标：足迹 → 点亮城市与景点；强度 → 月历深浅（暴走/躺平日）；记录 → 记录密度排名。统计范围含历史所有计划。</div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn on"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ⑤ 我的 -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>12:52</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="t">我的</span></div>
+    <div class="content">
+      <div class="card" style="display:flex;gap:12px;align-items:center">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px">A</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:14px">Arno</div>
+          <div style="font-size:10.5px;color:var(--mut)">ID a3f9…c21 · 多端填同一 ID 即配对</div>
+          <div style="font-size:11px;color:var(--ok);display:flex;align-items:center;gap:4px;margin-top:2px">
+            <svg class="ic s"><use href="#i-cloud"/></svg>坚果云 WebDAV 已连接 · 12:31 同步</div></div>
+        <svg class="ic" style="color:var(--mut)"><use href="#i-chev-r"/></svg>
+      </div>
+      <div class="sect">数据</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><svg class="ic"><use href="#i-import"/></svg><div class="tx"><b>导入旅行计划</b><span>支持 .tripbook 文件 / 分享接收</span></div></div>
+        <div class="rowline"><svg class="ic"><use href="#i-export"/></svg><div class="tx"><b>导出旅行计划</b><span>整本 / 单个日程</span></div></div>
+        <div class="rowline"><svg class="ic"><use href="#i-cloud"/></svg><div class="tx"><b>同步后端</b><span>WebDAV · S3 兼容桶 · 夸克 · 局域网</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+      </div>
+      <div class="sect">个人资料</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>基本信息</b><span>Arno · 28 岁 · 175 cm · 68 kg</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+        <div class="rowline"><svg class="ic"><use href="#i-shield"/></svg><div class="tx"><b>健康信息</b><span>药物过敏：青霉素 · 血型 O</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+        <div class="rowline"><svg class="ic"><use href="#i-bell"/></svg><div class="tx"><b>紧急联系</b><span>家人电话 ×2</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+      </div>
+      <div class="sect">其他</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline" id="goSettings" style="cursor:pointer"><svg class="ic"><use href="#i-gear"/></svg>
+          <div class="tx"><b>设置</b><span>通知 · 实时活动 · 通用 · 存储</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+        <div class="rowline"><svg class="ic"><use href="#i-globe"/></svg><div class="tx"><b>关于 Miles</b><span>v0.1.0 · GitHub</span></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn on"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- ⑥ 设置（二级页） -->
+  <div class="phone"><div class="screen">
+    <div class="sbar"><span>12:52</span><span>5G · 88%</span></div>
+    <div class="abar"><span class="back"><svg class="ic"><use href="#i-chev-l"/></svg></span>
+      <span class="t">设置</span></div>
+    <div class="content">
+      <div class="grp">通知</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>允许通知</b><span>系统通知总开关</span></div><span class="sw on"></span></div>
+        <div class="rowline"><div class="tx"><b>行程开始提醒</b><span>按日程开始时间提醒</span></div><span class="sw on"></span></div>
+        <div class="rowline"><div class="tx"><b>提醒提前量</b></div><span class="r">30 分钟 · 可调 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
+      </div>
+      <div class="grp">实时活动</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><svg class="ic"><use href="#i-pill"/></svg><div class="tx"><b>灵动岛 / 实况窗推送</b><span>展示当前正在进行的条目</span></div><span class="sw on"></span></div>
+        <div class="rowline"><svg class="ic"><use href="#i-shield"/></svg><div class="tx"><b>锁屏常驻紧急信息</b><span>过敏史 · 紧急联系人</span></div><span class="sw on"></span></div>
+      </div>
+      <div class="grp">通用</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>主题</b></div><span class="r">跟随系统 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
+        <div class="rowline"><div class="tx"><b>默认地图</b></div><span class="r">高德 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
+        <div class="rowline"><div class="tx"><b>计步与距离统计</b><span>仅移动端 · 默认关闭</span></div><span class="sw"></span></div>
+        <div class="rowline"><div class="tx"><b>语言</b></div><span class="r">简体中文 <svg class="ic s"><use href="#i-chev-r"/></svg></span></div>
+      </div>
+      <div class="grp">存储</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>清理媒体缓存</b></div><span class="r">12.4 MB</span></div>
+      </div>
+      <div class="grp">关于</div>
+      <div class="card" style="padding:2px 14px">
+        <div class="rowline"><div class="tx"><b>版本</b></div><span class="r">v0.1.0</span></div>
+        <div class="rowline"><svg class="ic"><use href="#i-globe"/></svg><div class="tx"><b>GitHub 开源仓库</b></div>
+          <svg class="ic s" style="color:var(--mut)"><use href="#i-chev-r"/></svg></div>
+        <div class="rowline"><div class="tx"><b>开源许可</b></div><span class="r">MIT · 图标详见 About</span></div>
+      </div>
+    </div>
+    <div class="bnav">
+      <div class="bn"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+      <div class="bn"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+      <div class="bn"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+    </div>
+  </div></div>
+
+  <!-- 桌面端 -->
+  <div class="desktop">
+    <div class="dwin">
+      <div class="dnav">
+        <div class="logo">Miles 万里</div>
+        <div class="dni on"><svg class="ic"><use href="#i-suitcase"/></svg>旅行计划</div>
+        <div class="dni"><svg class="ic"><use href="#i-chart"/></svg>热力图</div>
+        <div class="dni"><svg class="ic"><use href="#i-user"/></svg>我的</div>
+        <div style="margin-top:auto;font-size:10px;color:var(--mut);padding:0 10px">v0.1.0 · 同步已连接</div>
+      </div>
+      <div class="dmain">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:20px;font-weight:700">旅行计划</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn"><svg class="ic s"><use href="#i-trash"/></svg>删除选中</button>
+            <button class="btn pri"><svg class="ic s" style="stroke:#fff"><use href="#i-plus"/></svg>新增计划</button>
+          </div>
+        </div>
+        <table class="dtable">
+          <tr><th>计划</th><th>日期</th><th>天数</th><th>条目</th><th>照片</th><th style="text-align:right">总预算</th></tr>
+          <tr><td><b>丽江 8 日</b></td><td>2026/12/15 – 12/22</td><td>8</td><td>22</td><td>34</td>
+            <td style="text-align:right;color:var(--tert);font-weight:600">¥4,403</td></tr>
+        </table>
+        <div style="font-size:12px;color:var(--ink2);margin-top:16px;line-height:1.8;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 15px">
+          双击任意计划进入与手机一致的详情页（概览 + 逐日 + 日历）。数据为同一 .tripbook 格式，多端导入导出所见即所得。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>相对 v1 的修改</b>：① 全部 emoji 替换为自绘 1.7px 线稿图标（几何手绘，风格同 Lucide 类宽松许可；实现期 Android 配 Material Symbols、Windows 配 Fluent 图形，均在已定依赖内）②当天页条目支持展开——展示<b>图文混排备注</b>（文字块与照片块按顺序混排、照片横条）、<b>导航坐标</b>一键跳转高德 ③概览增加照片数/里程等统计 ④「我的」分类化：数据 / 个人资料（基本信息·健康信息·紧急联系三组）/ 其他；「设置」成为一个入口，点进<b>二级设置页</b>（通知 / 实时活动 / 通用 / 存储 / 关于 五组）⑤观感对齐真实原生：M3 tonal surface、44dp 顶栏、12dp 圆角卡片、弱阴影、去掉装饰性渐变与米色底，封面与照片用风景插画（正式版为用户真实照片）。<b>设计依据</b>：Material 3 官方规范 + 开源参考 AdventureLog-Client（自托管旅行日志的 M3E 客户端）、Google Now in Android 工程范式。
+  <br><b>还想改哪里</b>——继续提；确认后我把视觉标准写进 design tokens 并照此实现 Android / Windows 版。
+</div>
+
+<script>
+const cal = document.getElementById('cal');
+cal.innerHTML = ['一','二','三','四','五','六','日'].map(h=>`<div class="h">${h}</div>`).join('');
+for(let i=0;i<31;i++){
+  const d=i+1, act=d>=15&&d<=22;
+  cal.innerHTML += `<div class="d${act?' act':''}${d===16?' today':''}">${d}</div>`;
+}
+const daysData = {
+  'D1 12/15':[['06:50','i-bus','包头 → 郑州 G54927（联程第一段）','0'],
+              ['15:45','i-bed','入住云雪庭 · 提前试住主住宿','61'],
+              ['16:40','i-mountain','黑龙潭 · 晚霞雪山倒影 · 交古维费','50'],
+              ['19:30','i-bowl','大研古城北门晚餐','60']],
+  'D2 12/16':[['08:30','i-bowl','古城早餐','15'],
+              ['11:51','i-bed','到复华丽朗报到 · 领通行证','28'],
+              ['17:00','i-bus','打车去会展中心','20'],
+              ['18:00','i-clock','分会彩排（上台嘉宾场次）· 包晚餐','0'],
+              ['21:15','i-map','束河古镇夜游 + 仁里路夜宵','40']],
+  'D4 12/18':[['06:40','i-box','忠义市场：氧气 / 暖宝宝 / 零食','30'],
+              ['07:00','i-bus','101 路雪山专线','30'],
+              ['09:00','i-mountain','冰川公园大索道（票已购 · 严禁迟到）','140'],
+              ['13:00','i-mountain','蓝月谷步行串联','20']],
+  'D5 12/19':[['09:00','i-bowl','自然醒 · 早餐','15'],
+              ['09:45','i-mountain','白沙壁画 + 古镇','30'],
+              ['13:30','i-mountain','玉湖村 · 玉柱擎天（凭证免）','35']],
+  'D8 12/22':[['08:30','i-bus','丽江 → 兰州 DR5321','590'],
+              ['20:20','i-bus','V312 兰州 → 包头 · 硬卧','215']],
+};
+const icons = {map:'i-map'};
+const daysEl=document.getElementById('days'), itemsEl=document.getElementById('d2items');
+const keys=Object.keys(daysData);
+const chip=(x,k)=>`<span class="chip${x===k?' today':''}" data-d="${x}">${x}</span>`;
+function renderDay(k){
+  daysEl.innerHTML = keys.map(x=>chip(x,k)).join('');
+  const full = { 'D2 12/16': [
+      {h:['08:30','i-bowl','古城早餐','15']},
+      {h:['11:51','i-bed','到复华丽朗报到 · 领通行证','28'],open:true,
+       note:[['t','行李寄存后先办报到，通行证一到手，15 个景区全免票——下午就有空档。'],
+             ['p',['art-dusk','art-lake','art-day']],
+             ['t','房间在 9 层，窗外正对雪山方向；明天 05:55 起床，今晚早睡。'],
+             ['c','27.0542, 100.2417 · 复华丽朗度假酒店']]},
+      {h:['17:00','i-bus','打车去会展中心','20']},
+      {h:['18:00','i-clock','分会彩排 · 主办方包晚餐','0'],open:true,
+       note:[['p',['art-day']],
+             ['t','上台前对一遍流程；演出服放 2F 备场区。']]},
+      {h:['21:15','i-map','束河夜游 + 仁里路夜宵','40']},
+    ]}['D2 12/16'] || daysData[k].map(x=>({h:x}));
+  itemsEl.innerHTML = full.map(e=>{
+    const [t,ic,w,c]=e.h;
+    const body = e.note? `<div class="ent-b">` + e.note.map(([ty,v])=>{
+      if(ty==='t') return `<div class="nb-t">${v}</div>`;
+      if(ty==='p') return `<div class="photos">${v.map(a=>`<div class="ph"><svg><use href="#${a}"/></svg></div>`).join('')}</div>`;
+      if(ty==='c') return `<span class="coord"><svg class="ic s"><use href="#i-nav"/></svg>${v}</span>`;
+      return '';
+    }).join('') + '</div>' : '';
+    return `<div class="ent"><div class="ent-h">
+      <span class="tm">${t}</span>
+      <span class="ic2"><svg class="ic s"><use href="#${ic}"/></svg></span>
+      <span class="w">${w}</span>
+      ${+c>0?`<span class="c cost">¥${c}</span>`:''}
+      <span style="color:var(--mut)"><svg class="ic s"><use href="#i-pencil"/></svg>
+        <svg class="ic s" style="margin-left:4px"><use href="#i-trash"/></svg></span></div>${body}</div>`;
+  }).join('');
+}
+renderDay('D2 12/16');
+daysEl.onclick = e => { const c=e.target.closest('.chip'); if(c) renderDay(c.dataset.d); };
+</script>
+</body>
+</html>
