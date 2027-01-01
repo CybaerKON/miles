@@ -170,7 +170,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     HDivider()
                     TextButton(onClick = { openPromoSettings(ctx) }, modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.ErrorOutline, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                            Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 Lang.t("settings.livePromoBanner"),
