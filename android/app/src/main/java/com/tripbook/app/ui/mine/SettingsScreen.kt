@@ -1,7 +1,10 @@
 package com.tripbook.app.ui.mine
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +33,7 @@ import com.tripbook.app.ui.TRowSwitch
 fun SettingsScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     var langDialog by remember { mutableStateOf(false) }
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     var themeDialog by remember { mutableStateOf(false) }
 
     val langImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -106,7 +110,14 @@ fun SettingsScreen(onBack: () -> Unit) {
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             SectionLabel(Lang.t("settings.notify"))
             TCard {
-                TRowSwitch(Lang.t("settings.allowNotify"), checked = Prefs.notifyOn.value) { Prefs.setNotify(it) }
+                TRowSwitch(Lang.t("settings.allowNotify"), sub = Lang.t("settings.allowNotifySub"), checked = Prefs.notifyOn.value) {
+                    Prefs.setNotify(it)
+                    if (it && Build.VERSION.SDK_INT >= 33 &&
+                        ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
                 HDivider()
                 TRowSwitch(Lang.t("settings.tripRemind"), checked = Prefs.tripRemind.value) { Prefs.setRemind(it) }
             }

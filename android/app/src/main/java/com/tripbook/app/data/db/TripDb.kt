@@ -40,7 +40,7 @@ data class ItemEntity(
     val lat: Double?,
     val lng: Double?,
     val coordSource: String?,
-    val cost: Long,
+    val cost: Double,
     val transportMode: String?,
     val noteJson: String,          // noteBlocks JSON
     val updatedAt: String
@@ -79,15 +79,41 @@ interface TripDao {
     suspend fun deleteItemsOfTrip(tripId: String)
 }
 
-@Database(entities = [TripEntity::class, ItemEntity::class], version = 1, exportSchema = false)
+@Database(entities = [TripEntity::class, ItemEntity::class], version = 2, exportSchema = false)
 abstract class TripDb : RoomDatabase() {
     abstract fun dao(): TripDao
 
     companion object {
         @Volatile private var inst: TripDb? = null
+
+        /** v1→v2：cost 由整数元改实数元（保留两位小数），数据原样迁移不丢 */
+        private val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `items_new` (`id` TEXT NOT NULL, `tripId` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, `timeStart` TEXT NOT NULL, `timeEnd` TEXT, `kind` TEXT NOT NULL, " +
+                        "`place` TEXT NOT NULL, `lat` REAL, `lng` REAL, `coordSource` TEXT, `cost` REAL NOT NULL, " +
+                        "`transportMode` TEXT, `noteJson` TEXT NOT NULL, `updatedAt` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`id`), FOREIGN KEY(`tripId`) REFERENCES `trips`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL(
+                    "INSERT INTO `items_new` (`id`,`tripId`,`date`,`timeStart`,`timeEnd`,`kind`,`place`,`lat`,`lng`," +
+                        "`coordSource`,`cost`,`transportMode`,`noteJson`,`updatedAt`) SELECT `id`,`tripId`,`date`," +
+                        "`timeStart`,`timeEnd`,`kind`,`place`,`lat`,`lng`,`coordSource`, CAST(`cost` AS REAL), " +
+                        "`transportMode`,`noteJson`,`updatedAt` FROM `items`"
+                )
+                db.execSQL("DROP TABLE `items`")
+                db.execSQL("ALTER TABLE `items_new` RENAME TO `items`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_items_tripId` ON `items` (`tripId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_items_date` ON `items` (`date`)")
+            }
+        }
+
         fun get(ctx: Context): TripDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx, TripDb::class.java, "tripbook.db")
-                .fallbackToDestructiveMigration().build().also { inst = it }
+                .addMigrations(MIGRATION_1_2)
+                .fallbackToDestructiveMigration()
+                .build().also { inst = it }
         }
     }
 }

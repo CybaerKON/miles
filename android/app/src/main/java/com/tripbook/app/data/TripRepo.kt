@@ -26,7 +26,7 @@ class TripRepo(private val ctx: Context) {
 
     fun observeTrips(): Flow<List<TripEntity>> = dao.observeTrips()
 
-    data class TripSummary(val entity: TripEntity, val dayCount: Int, val itemCount: Int, val totalCost: Long)
+    data class TripSummary(val entity: TripEntity, val dayCount: Int, val itemCount: Int, val totalCost: Double)
 
     fun observeSummaries(): Flow<List<TripSummary>> =
         combine(dao.observeTrips(), dao.observeAllItems()) { trips, items ->
@@ -92,11 +92,20 @@ class TripRepo(private val ctx: Context) {
     fun tripsDir(id: String) = File(ctx.filesDir, "trips/$id")
     fun mediaDir(id: String) = File(tripsDir(id), "media")
 
-    /** 把用户选的照片复制进该旅程独立 media 目录，返回文件名 */
-    suspend fun copyPhoto(tripId: String, uri: Uri): String? = withContext(Dispatchers.IO) {
+    /** 把用户选的照片/动图/视频复制进该旅程独立 media 目录，保留原扩展名（gif/webp/mp4/mov 等），返回文件名 */
+    suspend fun copyMedia(tripId: String, uri: Uri): String? = withContext(Dispatchers.IO) {
         try {
             val dir = mediaDir(tripId); dir.mkdirs()
-            val name = UUID.randomUUID().toString().replace("-", "") + ".jpg"
+            val mime = runCatching { ctx.contentResolver.getType(uri) }.getOrNull() ?: ""
+            val ext = when {
+                mime.contains("gif") -> ".gif"
+                mime.contains("webp") -> ".webp"
+                mime.contains("png") -> ".png"
+                mime.contains("heic") || mime.contains("heif") -> ".heic"
+                mime.startsWith("video/") -> if (mime.contains("quicktime")) ".mov" else ".mp4"
+                else -> ".jpg"
+            }
+            val name = UUID.randomUUID().toString().replace("-", "") + ext
             ctx.contentResolver.openInputStream(uri)?.use { input ->
                 File(dir, name).outputStream().use { out -> input.copyTo(out) }
             } ?: return@withContext null
@@ -104,65 +113,106 @@ class TripRepo(private val ctx: Context) {
         } catch (e: Exception) { null }
     }
 
+    suspend fun copyPhoto(tripId: String, uri: Uri): String? = copyMedia(tripId, uri)
+
     // ── 导入导出（R5）──
     suspend fun exportTripText(trip: Trip): String = withContext(Dispatchers.IO) {
         AppJson.encodeToString(Trip.serializer(), trip)
     }
 
-    /** 全部计划打包为 .tripbook（zip：manifest.json + trips/<id>.json） */
-    suspend fun exportAllZip(): ByteArray = withContext(Dispatchers.IO) {
-        val tripRows = dao.observeTrips().firstOrNull() ?: emptyList()
+    /**
+     * 导出 1..n 个计划为 .tripbook（zip：manifest.json + trips/<id>.json + media/<file>）。
+     * 单个导出、所选导出、全部导出共用本格式（specs/data-schema-v1.md）。
+     */
+    suspend fun exportTripsBundle(ids: List<String>): ByteArray = withContext(Dispatchers.IO) {
+        val trips = ids.mapNotNull { id -> dao.getTripRow(id)?.let { buildTrip(it, dao.getItems(id)) } }
         val baos = ByteArrayOutputStream()
         ZipOutputStream(baos).use { zip ->
             val manifest = StringBuilder()
-            manifest.append("{\n  \"format_version\": 1,\n  \"trips\": [\n")
-            tripRows.forEachIndexed { i, t ->
-                val trip = buildTrip(t, dao.getItems(t.id)) ?: return@forEachIndexed
+            manifest.append("{\n  \"format_version\": 1,\n  \"app_version\": \"0.2.0\",\n  \"trips\": [\n")
+            val mediaRefs = LinkedHashMap<String, String>() // 文件名 -> 所属 tripId
+            trips.forEachIndexed { i, trip ->
                 val json = AppJson.encodeToString(Trip.serializer(), trip)
-                zip.putNextEntry(ZipEntry("trips/${t.id}.json"))
+                zip.putNextEntry(ZipEntry("trips/${trip.id}.json"))
                 zip.write(json.toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
-                manifest.append("""    {"id": "${t.id}", "title": "${t.title.replace("\"", "\\\"")}", "date_start": "${t.dateStart}", "date_end": "${t.dateEnd ?: ""}", "updated_at": "${t.updatedAt}"}${if (i < tripRows.size - 1) "," else ""}""" + "\n")
+                trip.days.forEach { d -> d.items.forEach { it.noteBlocks.forEach { nb -> nb.media?.let { m -> mediaRefs.putIfAbsent(m, trip.id) } } } }
+                val safeTitle = trip.title.replace("\\", "\\\\").replace("\"", "\\\"")
+                manifest.append("""    {"id": "${trip.id}", "title": "$safeTitle", "date_start": "${trip.dateStart}", "date_end": "${trip.dateEnd ?: ""}", "updated_at": "${trip.updatedAt}"}${if (i < trips.size - 1) "," else ""}""" + "\n")
             }
             manifest.append("  ]\n}")
             zip.putNextEntry(ZipEntry("manifest.json"))
             zip.write(manifest.toString().toByteArray(Charsets.UTF_8))
             zip.closeEntry()
+            mediaRefs.forEach { (name, tid) ->
+                if (name.contains('/') || name.contains("..")) return@forEach
+                val f = File(mediaDir(tid), name)
+                if (f.exists()) {
+                    zip.putNextEntry(ZipEntry("media/$name"))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
         }
         baos.toByteArray()
     }
 
-    /** 导入 .json（单本）或 .tripbook（zip 整包）。返回导入的本数 */
+    suspend fun exportAllZip(): ByteArray {
+        val ids = (dao.observeTrips().firstOrNull() ?: emptyList()).map { it.id }
+        return exportTripsBundle(ids)
+    }
+
+    /** 导入 .tripbook（zip，含照片）或旧版裸 .json（单本）。返回导入的本数 */
     suspend fun importBytes(fileName: String, bytes: ByteArray): Int = withContext(Dispatchers.IO) {
-        var count = 0
         val text = runCatching { String(bytes, Charsets.UTF_8) }.getOrDefault("")
         if (text.trimStart().startsWith("{")) {
-            if (importJsonText(text) != null) count++
-        } else {
-            // 尝试当 zip 解
-            runCatching {
-                ZipInputStream(bytes.inputStream()).use { zis ->
-                    var e = zis.nextEntry
-                    while (e != null) {
+            return@withContext if (importJsonText(text, emptyMap()) != null) 1 else 0
+        }
+        var count = 0
+        val jsonEntries = mutableListOf<String>()
+        val mediaEntries = mutableMapOf<String, ByteArray>()
+        runCatching {
+            ZipInputStream(bytes.inputStream()).use { zis ->
+                var e = zis.nextEntry
+                while (e != null) {
+                    if (!e.isDirectory) {
                         if (e.name.startsWith("trips/") && e.name.endsWith(".json")) {
-                            val content = zis.readBytes().toString(Charsets.UTF_8)
-                            if (importJsonText(content) != null) count++
+                            jsonEntries.add(zis.readBytes().toString(Charsets.UTF_8))
+                        } else if (e.name.startsWith("media/")) {
+                            val n = e.name.removePrefix("media/")
+                            if (n.isNotEmpty() && !n.contains('/') && !n.contains("..")) mediaEntries[n] = zis.readBytes()
                         }
-                        e = zis.nextEntry
                     }
+                    e = zis.nextEntry
                 }
             }
+        }
+        jsonEntries.forEach { js ->
+            if (importJsonText(js, mediaEntries) != null) count++
         }
         count
     }
 
-    private suspend fun importJsonText(text: String): Trip? {
+    private suspend fun importJsonText(text: String, media: Map<String, ByteArray> = emptyMap()): Trip? {
         val t = runCatching { AppJson.decodeFromString(Trip.serializer(), text) }.getOrNull() ?: return null
         var trip = t
         if (dao.getTripRow(t.id) != null) {
             trip = trip.copy(id = UUID.randomUUID().toString().replace("-", ""), title = trip.title + "（导入副本）")
         }
         saveTrip(trip)
+        if (media.isNotEmpty()) {
+            val dir = mediaDir(trip.id); dir.mkdirs()
+            trip.days.forEach { d ->
+                d.items.forEach { it ->
+                    it.noteBlocks.forEach { nb ->
+                        val name = nb.media
+                        if (name != null && name.isNotEmpty() && !name.contains('/') && !name.contains("..")) {
+                            media[name]?.let { data -> runCatching { File(dir, name).writeBytes(data) } }
+                        }
+                    }
+                }
+            }
+        }
         return trip
     }
 
